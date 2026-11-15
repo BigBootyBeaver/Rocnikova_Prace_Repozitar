@@ -13,7 +13,7 @@ public partial class Simulace : Node2D
 	
 	private List<Organismus> seznamOrganismu = new List<Organismus>();
 	
-	private Organismus org1;
+	
 	
 	
 	// Called when the node enters the scene tree for the first time.
@@ -27,12 +27,17 @@ public partial class Simulace : Node2D
 			Organismus org = new Organismus();
 			org.X = 10 + i;
 			org.Y = 25;
+			org.GenRychlostPohybu = 0.5;
 			org.Energie = 50 + (i * 30);
 			org.Hmotnost = 50;
 			org.Vek = 0;
 			
 			org.GenMaxVek = 80 + (i * 20);
-			seznamOrganismu.Add(org);
+			
+			if (world.PridejOrganismus(org)) // Přidá organismus do mřížky na ukládání polohy a pouze pokud se to povede, přiá ho i do seznnamOrganismu
+			{
+				seznamOrganismu.Add(org);
+			}
 		}
 		
 		
@@ -48,7 +53,7 @@ public partial class Simulace : Node2D
 		elapsedTime += delta;
 	}
 	
-	public override void _UnhandledKeyInput(InputEvent @event)
+	public override void _UnhandledKeyInput(InputEvent @event) //mačkání mezerníku posouvá simulaci o jeden krok
 	{
 		if (@event is InputEventKey keyEvent
 			&& keyEvent.Keycode == Key.Space
@@ -69,7 +74,8 @@ public partial class Simulace : Node2D
 				if (org.JeMrtvy)
 				{
 					GD.Print($"[-] Organismus na [{org.X}, {org.Y}] zemřel (Věk: {org.Vek}, Energie: {org.Energie}).");
-					seznamOrganismu.RemoveAt(i); // Odstranění ze simulace
+					world.OdeberOrganismus(org); // uvolní políčko v mřížce
+					seznamOrganismu.RemoveAt(i); // Odstranění ze seznamu živých
 				}
 			}
 			VypisStav();

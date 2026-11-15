@@ -1,11 +1,13 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 public partial class Organismus : GodotObject
 {
 	// --- Pozice na mřížce ---
 	public int X { get; set; }
 	public int Y { get; set; }
+	private static Random rng = new Random();
 	
 	private double _energie;
 	// --- Aktuální stav (mění se každé kolo) ---
@@ -46,7 +48,29 @@ public partial class Organismus : GodotObject
 	// --- GENETICKÝ KÓD (Evoluční vlastnosti - dědí se a mutují) ---
 	public double GenMiraFotosyntezy { get; set; } = 1;      // Jak moc efektivně mění světlo na hmotu/energii
 	public double GenMiraAbsorbce { get; set; } = 0;            // Jak efektivně tráví ostatní políčka (dravost)
-	public double GenRychlostPohybu { get; set; } = 0;         // Šance/frekvence pohybu na sousední políčko
+	private double _genRychlostPohybu = 0.0;
+	public double GenRychlostPohybu // Šance/frekvence pohybu na sousední políčko (0.0 až 1.0)
+	{
+		get 
+		{ 
+			return _genRychlostPohybu; 
+		}
+		set
+		{
+			if (value < 0.0)
+			{
+				_genRychlostPohybu = 0.0;
+			}
+			else if (value > 1.0)
+			{
+				_genRychlostPohybu = 1.0;
+			}
+			else
+			{
+				_genRychlostPohybu = value;
+			}
+		}
+	}        
 	public int GenMaxVek { get; set; } = 100;       // Přirozená délka života
 	
 	public double MiraMetabolismu // Fixní cena za existenci (bazální metabolismus)
@@ -85,6 +109,9 @@ public partial class Organismus : GodotObject
 		// Organismus sám ví, kde stojí, a zeptá se světa na světlo na této pozici
 		double intenzitaSvetlaLokal = world.GetLightIntensity(this.X, this.Y);
 		Fotosyntetizuj(intenzitaSvetlaLokal);
+		
+		ZkusSePohnout(world);
+		
 		Energie -= MiraMetabolismu;
 		
 	}
@@ -105,14 +132,38 @@ public partial class Organismus : GodotObject
 	/// <summary>
 	/// Pokud se organismus v tomto kole rozhodne pohnout, zavolá se tato metoda.
 	/// </summary>
-	public void PohniSe(int noveX, int noveY)
+	public void PohniSe(int noveX, int noveY, SimulationWorld world)
 	{
-		X = noveX;
-		Y = noveY;
-		// AKTIVNÍ VÝDAJ: Skutečný pohyb spotřebuje extra balík energie (ATP) navíc!
-		// Čím těžší organismus je, tím víc energie ho pohyb stojí (setrvačnost).
-		double cenaZaPohyb = 0.3 + (Hmotnost * 0.05);
-		Energie -= cenaZaPohyb;
+		// Pokusíme se přesunout ve světě. Pokud je políčko obsazené nebo mimo mapu, nic se nestane.
+		if (world.PresunOrganismus(this, noveX, noveY))
+		{
+			// AKTIVNÍ VÝDAJ se odečte jen tehdy, pokud se pohyb skutečně povedl
+			double cenaZaPohyb = 0.3 + (Hmotnost * 0.05);
+			Energie -= cenaZaPohyb;
+		}
+	}
+	
+	public void ZkusSePohnout(SimulationWorld world)
+	{
+		// Pokud se organismus vůbec nehýbe, nemá smysl hledat políčka (šetříme výkon)
+		if (GenRychlostPohybu <= 0) return;
+
+		// GenRychlostPohybu funguje jako pravděpodobnost (např. 0.5 = 50% šance na krok v tomto kole)
+		if (rng.NextDouble() < GenRychlostPohybu) // NextDouble je metoda třídy Random, která vybírá čísla v rozmezí od 0 do 1
+		{
+			// 1. Zjistíme, kam vůbec můžeme šlápnout
+			List<Vector2I> volnaMista = world.GetVolnaSousedniPolicka(this.X, this.Y);
+
+			// 2. Pokud je kolem alespoň jedno volné políčko, jedno náhodně vybereme
+			if (volnaMista.Count > 0)
+			{
+				int nahodnyIndex = rng.Next(volnaMista.Count);
+				Vector2I cil = volnaMista[nahodnyIndex];
+
+				// 3. Provedeme pohyb
+				PohniSe(cil.X, cil.Y, world);
+			}
+		}
 	}
 
 }
