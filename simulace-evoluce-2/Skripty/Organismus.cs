@@ -49,7 +49,7 @@ public partial class Organismus : GodotObject
 	public double GenMiraFotosyntezy { get; set; } = 1;      // Jak moc efektivně mění světlo na hmotu/energii
 	public double GenMiraAbsorbce { get; set; } = 0;            // Jak efektivně tráví ostatní políčka (dravost)
 	private double _genRychlostPohybu = 0.0;
-	public double GenRychlostPohybu // Šance/frekvence pohybu na sousední políčko (0.0 až 1.0)
+	public double GenRychlostPohybu //pravděpodobnost pohybu na sousední políčko (0 až 1)
 	{
 		get 
 		{ 
@@ -98,10 +98,7 @@ public partial class Organismus : GodotObject
 
 public partial class Organismus : GodotObject 
 {
-	// --- METODY PRO SIMULACI ---
-	/// <summary>
-	/// Řasa nasává světlo z okolí a dělá z něj novou energii.
-	/// </summary>
+
 	
 	public void ZijJednoKolo(SimulationWorld world) // poznámka bacha na pojmenování inntenzita světla pro přehlednost (je to na víc místech jako vnitřní parametr funkce).
 	{
@@ -115,11 +112,7 @@ public partial class Organismus : GodotObject
 		Energie -= MiraMetabolismu;
 		
 	}
-	 
 	
-	/// <summary>
-	/// Volá se každé herní kolo (tick). Organismus zaplatí daň za život a zestárne.
-	/// </summary>
 	public void Fotosyntetizuj(double intenzitaSvetla)
 	{
 		
@@ -128,16 +121,12 @@ public partial class Organismus : GodotObject
 		GD.Print($"Zisk fotosyntezy: {ziskanaEnergie}");
 	}
 
-
-	/// <summary>
-	/// Pokud se organismus v tomto kole rozhodne pohnout, zavolá se tato metoda.
-	/// </summary>
 	public void PohniSe(int noveX, int noveY, SimulationWorld world)
 	{
-		// Pokusíme se přesunout ve světě. Pokud je políčko obsazené nebo mimo mapu, nic se nestane.
+		// Pokusí se přesunout ve světě. Pokud je políčko obsazené, tak se nic nestane
 		if (world.PresunOrganismus(this, noveX, noveY))
 		{
-			// AKTIVNÍ VÝDAJ se odečte jen tehdy, pokud se pohyb skutečně povedl
+			// výdaj za to, že se pohyb skutečně povedl) 
 			double cenaZaPohyb = 0.3 + (Hmotnost * 0.05);
 			Energie -= cenaZaPohyb;
 		}
@@ -145,10 +134,10 @@ public partial class Organismus : GodotObject
 	
 	public void ZkusSePohnout(SimulationWorld world)
 	{
-		// Pokud se organismus vůbec nehýbe, nemá smysl hledat políčka (šetříme výkon)
+		// když se organismus s vůbec nehýbe, nemá smysl hledat políčka (šetří výkon)
 		if (GenRychlostPohybu <= 0) return;
 
-		// GenRychlostPohybu funguje jako pravděpodobnost (např. 0.5 = 50% šance na krok v tomto kole)
+		// GenRychlostPohybu funguje jako pravděpodobnost na pohyb. třeba 0.5 = 50% šance
 		if (rng.NextDouble() < GenRychlostPohybu) // NextDouble je metoda třídy Random, která vybírá čísla v rozmezí od 0 do 1
 		{
 			// 1. Zjistíme, kam vůbec můžeme šlápnout

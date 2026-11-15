@@ -10,7 +10,7 @@ public partial class SimulationWorld : GodotObject
 	private double[,] lightGrid;
 	private Organismus[,] organismGrid; // ukládá pozice organismů
 	
-	
+
 	public SimulationWorld(int width, int height, double globalLightIntensity)
 	{
 		Width = width;
@@ -19,18 +19,34 @@ public partial class SimulationWorld : GodotObject
 		lightGrid = new double[width, height];
 		organismGrid = new Organismus[width, height];
 		
-		// Naplní celou mřížku výchozí hodnotou světla
-		for (int x = 0; x < width; x++)
+		// naplní celou mřížku výchozí hodnotou světla
+		/*for (int x = 0; x < width; x++)
 		{
 			for (int y = 0; y < height; y++)
 			{
 				lightGrid[x, y] = globalLightIntensity;
 			}
 		}
+		*/
+		// pro klesající itenzitu světla
+		for (int x = 0; x < width; x++) 
+		{
+			for (int y = 0; y < height; y++)
+			{
+				// hloubka jako číslo od 0 (hladina nahoře) do 1 (dno dole)
+				double hloubkaPomer = (double)y / Math.Max(1, (height - 1)); //Math.Max, aby se zamezilo případnému dělení nulou
+				
+				// Světlo klesá se čtvercem hloubky (POZDĚJI ZVÁŽIT ÚPRAVU NA REALISTIČTĚJŠÍ EXPONENCIÁLNÍ POKLES)
+				//na hladině je 100 % světla, na úplném dně zbude jen 5% 
+				double faktorSvetla = Math.Max(0.05, 1.0 - Math.Pow(hloubkaPomer, 0.6));
+				
+				lightGrid[x, y] = globalLightIntensity * faktorSvetla;
+			}
+		}
 	}
 	public double GetLightIntensity(int x, int y)
 	{
-		// Pojistka: pokud by organismus vylezl z mřížky, vrátíme 0 (tmu) místo pádu programu
+		// Pojistka: pokud by organismus vylezl z mřížky, vrátí se 0 (ale to se nestane lol)
 		if (x < 0 || x >= Width || y < 0 || y >= Height)
 		{
 			return 0.0;
@@ -40,7 +56,7 @@ public partial class SimulationWorld : GodotObject
 	
 	public bool JeUvnitrSveta(int x, int y) 
 	{
-		return x >= 0 && x < Width && y >= 0 && y < Height; //vrátí true, pouze pokud všechno platí
+		return x >= 0 && x < Width && y >= 0 && y < Height; //vrátí true, pouze pokud všechno platí (hezký způsob na zkrácení)
 	}
 	
 	// Vrátí organismus na dané pozici, nebo null, pokud je políčko prázdné (nebo mimo mapu)
@@ -69,25 +85,21 @@ public partial class SimulationWorld : GodotObject
 	// Odebere organismus z mřížky (např. při úmrtí)
 	public void OdeberOrganismus(Organismus org)
 	{
-		// Pojistka: smažeme ho jen tehdy, pokud na tom políčku skutečně je zapsaný tento konkrétní jedinec
+		// Pojistka: smaže ho jen když je na políčku zapsaný konrétní organismus, kdyby něco
 		if (JeUvnitrSveta(org.X, org.Y) && organismGrid[org.X, org.Y] == org)
 		{
 			organismGrid[org.X, org.Y] = null;
 		}
 	}
 
-	// Bezpečně přesune organismus ze staré pozice na novou
 	public bool PresunOrganismus(Organismus org, int noveX, int noveY)
 	{
 		if (!JePolickoVolne(noveX, noveY)) return false;
 
-		// 1. Uvolníme staré políčko
 		organismGrid[org.X, org.Y] = null;
 		
-		// 2. Obsadíme nové políčko
 		organismGrid[noveX, noveY] = org;
 		
-		// 3. Aktualizujeme souřadnice uvnitř samotného organismu
 		org.X = noveX;
 		org.Y = noveY;
 
@@ -101,13 +113,13 @@ public partial class SimulationWorld : GodotObject
 	{
 		List<Vector2I> volnaPolicka = new List<Vector2I>();
 
-		// Definujeme 4 základní směry (posuny o 1 políčko)
+		// definujeme 4 základní směry (posuny o 1 políčko)
 		Vector2I[] smery = new Vector2I[]
 		{
-			new Vector2I(0, -1), // Nahoru
-			new Vector2I(0, 1),  // Dolů
+			new Vector2I(0, -1), // nahoru
+			new Vector2I(0, 1),  // dolů
 			new Vector2I(-1, 0), // Doleva
-			new Vector2I(1, 0)   // Doprava
+			new Vector2I(1, 0)   // doprava
 		};
 
 		foreach (Vector2I smer in smery)

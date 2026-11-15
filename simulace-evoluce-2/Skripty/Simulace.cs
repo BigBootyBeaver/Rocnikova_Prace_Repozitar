@@ -10,6 +10,7 @@ public partial class Simulace : Node2D
 	private const int SirkaSveta = 50;
 	private const int VyskaSveta = 50;
 	private const double GlobalniIntenzitaSvetla = 1;
+	private const int VelikostPolicka = 14; // Velikost jednoho čtverce v pixelech
 	
 	private List<Organismus> seznamOrganismu = new List<Organismus>();
 	
@@ -25,14 +26,14 @@ public partial class Simulace : Node2D
 		for (int i = 0; i < 3; i++) 
 		{
 			Organismus org = new Organismus();
-			org.X = 10 + i;
-			org.Y = 25;
-			org.GenRychlostPohybu = 0.5;
+			org.X = 1 + i*5;
+			org.Y = 5 + i*15;
+			org.GenRychlostPohybu = 0.2;
 			org.Energie = 50 + (i * 30);
 			org.Hmotnost = 50;
 			org.Vek = 0;
 			
-			org.GenMaxVek = 80 + (i * 20);
+			org.GenMaxVek = 500 + (i * 20);
 			
 			if (world.PridejOrganismus(org)) // Přidá organismus do mřížky na ukládání polohy a pouze pokud se to povede, přiá ho i do seznnamOrganismu
 			{
@@ -44,6 +45,7 @@ public partial class Simulace : Node2D
 		GD.Print("Experiment zahájen.");
 		VypisStav();
 		GD.Print("Stiskni MEZERNÍK pro další krok.");
+		QueueRedraw();
 	
 	}
 
@@ -67,10 +69,10 @@ public partial class Simulace : Node2D
 			{
 				Organismus org = seznamOrganismu[i];
 
-				// 1. Organismus odehraje své kolo
+				// odehrání kola
 				org.ZijJednoKolo(world);
 
-				// 2. Kontrola smrti: Pokud v tomto kole zemřel, smažeme ho ze světa
+				// pokud organismus pošel, tak ho smažem
 				if (org.JeMrtvy)
 				{
 					GD.Print($"[-] Organismus na [{org.X}, {org.Y}] zemřel (Věk: {org.Vek}, Energie: {org.Energie}).");
@@ -79,6 +81,54 @@ public partial class Simulace : Node2D
 				}
 			}
 			VypisStav();
+			QueueRedraw();
+		}
+	}
+	
+	
+	public override void _Draw()
+	{
+		if (world == null) return;
+
+		// 1. VRSTVA: Vykreslení vody a slábnoucího světla
+		for (int x = 0; x < SirkaSveta; x++)
+		{
+			for (int y = 0; y < VyskaSveta; y++)
+			{
+				float svetlo = (float)world.GetLightIntensity(x, y);
+				
+				Color barvaVody = Color.FromHsv(0.56f, 0.75f, 0.15f + (0.70f * svetlo));
+				
+				Rect2 policko = new Rect2(x * VelikostPolicka, y * VelikostPolicka, VelikostPolicka, VelikostPolicka);
+				DrawRect(policko, barvaVody, true);
+			}
+		}
+
+		// 2. VRSTVA: čáry mřížky (ALE DĚLÁ TO TROCHU BORDEL PŘI ODDÁLENÍ, NĚCO S TÍM UDĚLAT)
+		Color barvaCary = new Color(1f, 1f, 1f, 0.08f); // Průhledná bílá (8 % viditelnost)
+		for (int x = 0; x <= SirkaSveta; x++)
+		{
+			DrawLine(new Vector2(x * VelikostPolicka, 0), new Vector2(x * VelikostPolicka, VyskaSveta * VelikostPolicka), barvaCary, 1.0f);
+		}
+		for (int y = 0; y <= VyskaSveta; y++)
+		{
+			DrawLine(new Vector2(0, y * VelikostPolicka), new Vector2(SirkaSveta * VelikostPolicka, y * VelikostPolicka), barvaCary, 1.0f);
+		}
+
+		// 3. VRSTVA: živé organismy navrch
+		foreach (Organismus org in seznamOrganismu)
+		{
+			Rect2 obdelnikBunky = new Rect2(
+				org.X * VelikostPolicka + 1,
+				org.Y * VelikostPolicka + 1,
+				VelikostPolicka - 2,
+				VelikostPolicka - 2
+			);
+
+			// Barva podle pohyblivosti (nepohyblivá řasa = zelená, pohyblivá = oranžová/žlutá)
+			Color barvaOrganismu = org.GenRychlostPohybu > 0 ? Colors.Gold : Colors.LimeGreen;
+			
+			DrawRect(obdelnikBunky, barvaOrganismu, true);
 		}
 	}
 	
@@ -86,12 +136,11 @@ public partial class Simulace : Node2D
 	{
 		GD.Print($"=== AKTUÁLNÍ STAV (Počet živých: {seznamOrganismu.Count}) ===");
 	
-		// Projdeme seznam od začátku do konce a vypíšeme detaily pro každý organismus
+		// vypíše detaily pro každý organizmus 
 		for (int i = 0; i < seznamOrganismu.Count; i++)
 		{
 			Organismus org = seznamOrganismu[i];
 			
-			// Výpis pro jeden konkrétní organismus
 			GD.Print($"Organismus #{i} na pozici [{org.X}, {org.Y}]:");
 			GD.Print($"  -> Energie: {org.Energie:F1}");
 			GD.Print($"  -> Spotřeba metabolismu: {org.MiraMetabolismu:F2}");
