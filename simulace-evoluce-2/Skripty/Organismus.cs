@@ -7,10 +7,11 @@ public partial class Organismus : GodotObject
 	// --- Pozice na mřížce ---
 	public int X { get; set; }
 	public int Y { get; set; }
-	private static Random rng = new Random();
+	private static Random rng = new Random(); // pro pohyb
 	
-	private double _energie;
+	
 	// --- Aktuální stav (mění se každé kolo) ---
+	private double _energie;
 	public double Energie // Peníze v hotovosti (ATP)
 	{ 
 		get 
@@ -29,7 +30,7 @@ public partial class Organismus : GodotObject
 			}
 		}
 	}
-	public double Hmotnost { get; set; } // Velikost těla. Když dosáhne limitu, organismus se rozdělí.
+	public double Hmotnost { get; set; } // Velikost těla. Když dosáhne limitu, organismus se rozdělí (teda pokud na to má také dostatek energie)
 	public int Vek { get; set; } 
 	public bool JeMrtvy
 	{
@@ -45,50 +46,65 @@ public partial class Organismus : GodotObject
 			}
 		}
 	}
-	// --- GENETICKÝ KÓD (Evoluční vlastnosti - dědí se a mutují) ---
-	public double GenMiraFotosyntezy { get; set; } = 1;      // Jak moc efektivně mění světlo na hmotu/energii
-	public double GenMiraAbsorbce { get; set; } = 0;            // Jak efektivně tráví ostatní políčka (dravost)
-	private double _genRychlostPohybu = 0.0;
-	public double GenRychlostPohybu //pravděpodobnost pohybu na sousední políčko (0 až 1)
-	{
-		get 
-		{ 
-			return _genRychlostPohybu; 
-		}
-		set
-		{
-			if (value < 0.0)
-			{
-				_genRychlostPohybu = 0.0;
-			}
-			else if (value > 1.0)
-			{
-				_genRychlostPohybu = 1.0;
-			}
-			else
-			{
-				_genRychlostPohybu = value;
-			}
-		}
-	}        
-	public int GenMaxVek { get; set; } = 100;       // Přirozená délka života
 	
-	public double MiraMetabolismu // Fixní cena za existenci (bazální metabolismus)
+	
+	// --- GENETICKÝ KÓD (Evoluční vlastnosti - dědí se a mutují) ---
+	private double _genMiraFotosyntezy = Nastaveni.VychoziFotosynteza;
+	private double _genMiraAbsorbce = Nastaveni.VychoziAbsorbce;
+	private double _genRychlostPohybu = Nastaveni.VychoziRychlostPohybu;
+	private double _genDeliciPomer = Nastaveni.VychoziDeliciPomer;
+	private int _genMaxVek = Nastaveni.VychoziMaxVek;
+	
+	public double GenMiraFotosyntezy
+	{
+		get { return _genMiraFotosyntezy; }
+		set { _genMiraFotosyntezy = Math.Clamp(value, Nastaveni.MinFotosynteza, Nastaveni.MaxFotosynteza); }
+	}
+
+	public double GenMiraAbsorbce
+	{
+		get { return _genMiraAbsorbce; }
+		set { _genMiraAbsorbce = Math.Clamp(value, Nastaveni.MinAbsorbce, Nastaveni.MaxAbsorbce); }
+	}
+
+	public double GenRychlostPohybu
+	{
+		get { return _genRychlostPohybu; }
+		set { _genRychlostPohybu = Math.Clamp(value, Nastaveni.MinRychlostPohybu, Nastaveni.MaxRychlostPohybu); }
+	}
+
+	public double GenDeliciPomer
+	{
+		get { return _genDeliciPomer; }
+		set { _genDeliciPomer = Math.Clamp(value, Nastaveni.MinDeliciPomer, Nastaveni.MaxDeliciPomer); }
+	}
+
+	public int GenMaxVek
+	{
+		get { return _genMaxVek; }
+		set { _genMaxVek = Math.Clamp(value, Nastaveni.MinMaxVek, Nastaveni.MaxMaxVek); }
+	}
+	
+	
+	// --- METABOLISMUS ---
+	public double MiraMetabolismu // Fixní cena za existenci (bazální metabolismus) (PRÁVO NA ŽIVOT NENÍ ZDARMA)
 	{ 
 		get 
 		{
 			// 1. Fixní základní cena za to, že buňka vůbec žije
-			double zaklad = 0.05; 
+			double zaklad = Nastaveni.ZakladniMetabolismus; 
 			// 2. Daň za fotosyntézu (čím výkonnější chloroplasty, tím dražší údržba)
-			double danZaFotosyntezu = GenMiraFotosyntezy * 0.2; 
+			double danZaFotosyntezu = GenMiraFotosyntezy * Nastaveni.DanZaFotosyntezu; 
 			// 3. Daň za dravost (udržování receptorů, enzymů, zbraní)
-			double danZaAbsorbci = GenMiraAbsorbce * 0.5; // Lov je drahý, proto vyšší násobitel
+			double danZaAbsorbci = GenMiraAbsorbce * Nastaveni.DanZaAbsorbci; 
 			// 4. Daň za POHYBOVÝ APARÁT
-			double danZaPohybovyAparat = GenRychlostPohybu * 0.6; // Vysoký násobitel, rychlý motor je drahý   // I když organismus zrovna stojí, udržovat bičíky a rychlé buněčné dýchání stojí energii.
+			double danZaPohybovyAparat = GenRychlostPohybu * Nastaveni.DanZaPohybovyAparat; 
 			// 5. Daň za velikost (větší tělo spotřebuje víc energie na údržbu)
-			double danZaHmotnost = Hmotnost * 0.01; 
+			double danZaHmotnost = Hmotnost * Nastaveni.DanZaHmotnost; 
+			// 6. Daň za dlouhověkost (organismus musí vydávat energii ne vnitřní opravy, aby zpomalil stárnutí)
+			double danZaDlouhovekost = GenMaxVek * Nastaveni.DanZaDlouhovekost;
 
-			return zaklad + danZaFotosyntezu + danZaAbsorbci + danZaPohybovyAparat + danZaHmotnost;
+			return zaklad + danZaFotosyntezu + danZaAbsorbci + danZaPohybovyAparat + danZaHmotnost + danZaDlouhovekost;  
 		}
 		
 		set {}
@@ -96,6 +112,8 @@ public partial class Organismus : GodotObject
 
 }
 
+
+// --- AKCE ORGANISMU ---
 public partial class Organismus : GodotObject 
 {
 
@@ -103,7 +121,7 @@ public partial class Organismus : GodotObject
 	public void ZijJednoKolo(SimulationWorld world) // poznámka bacha na pojmenování inntenzita světla pro přehlednost (je to na víc místech jako vnitřní parametr funkce).
 	{
 		Vek++;
-		// Organismus sám ví, kde stojí, a zeptá se světa na světlo na této pozici
+		// Organismus sám ví, kde stojí, a zeptá se světa na světlo na této pozici ("hello world?" - Organism)
 		double intenzitaSvetlaLokal = world.GetLightIntensity(this.X, this.Y);
 		Fotosyntetizuj(intenzitaSvetlaLokal);
 		
@@ -111,6 +129,7 @@ public partial class Organismus : GodotObject
 		
 		Energie -= MiraMetabolismu;
 		
+		Rost();
 	}
 	
 	public void Fotosyntetizuj(double intenzitaSvetla)
@@ -118,29 +137,31 @@ public partial class Organismus : GodotObject
 		
 		double ziskanaEnergie = intenzitaSvetla * GenMiraFotosyntezy;
 		Energie += ziskanaEnergie;
-		GD.Print($"Zisk fotosyntezy: {ziskanaEnergie}");
+		// GD.Print($"Zisk fotosyntezy: {ziskanaEnergie}");
 	}
 
-	public void PohniSe(int noveX, int noveY, SimulationWorld world)
+	public void PohniSe(int noveX, int noveY, SimulationWorld world) // ZVÁŽIT MOŽNOST 2X RYCHLOST = 2X VĚTŠÍ ENERGETICKÝ VÝDAJ ZA STEJNOU VZDÁLENOST
 	{
 		// Pokusí se přesunout ve světě. Pokud je políčko obsazené, tak se nic nestane
 		if (world.PresunOrganismus(this, noveX, noveY))
 		{
 			// výdaj za to, že se pohyb skutečně povedl) 
-			double cenaZaPohyb = 0.3 + (Hmotnost * 0.05);
+			double cenaZaPohyb = Nastaveni.ZakladniCenaPohybu + (Hmotnost * Nastaveni.CenaPohybuZaHmotnost);
 			Energie -= cenaZaPohyb;
 		}
 	}
 	
-	public void ZkusSePohnout(SimulationWorld world)
+	
+	//PŘEDĚLAT POHYB POMOCÍ GenNahodnostPohybu (gen ještě není přidaný)
+	public void ZkusSePohnout(SimulationWorld world) // Vypočítá pravděpodobnost uskutečnění pohybu v závislosti na GenRychlostPohybu a zavolá PohniSe()
 	{
 		// když se organismus s vůbec nehýbe, nemá smysl hledat políčka (šetří výkon)
-		if (GenRychlostPohybu <= 0) return;
+		if (this.GenRychlostPohybu <= 0) return;
 
 		// GenRychlostPohybu funguje jako pravděpodobnost na pohyb. třeba 0.5 = 50% šance
-		if (rng.NextDouble() < GenRychlostPohybu) // NextDouble je metoda třídy Random, která vybírá čísla v rozmezí od 0 do 1
+		if (rng.NextDouble() < this.GenRychlostPohybu) // NextDouble je metoda třídy Random, která vybírá čísla v rozmezí od 0 do 1
 		{
-			// 1. Zjistíme, kam vůbec můžeme šlápnout
+			// 1. Zjistíme, kam vůbec může šlápnout
 			List<Vector2I> volnaMista = world.GetVolnaSousedniPolicka(this.X, this.Y);
 
 			// 2. Pokud je kolem alespoň jedno volné políčko, jedno náhodně vybereme
@@ -149,10 +170,89 @@ public partial class Organismus : GodotObject
 				int nahodnyIndex = rng.Next(volnaMista.Count);
 				Vector2I cil = volnaMista[nahodnyIndex];
 
-				// 3. Provedeme pohyb
+				// 3. Provede pohyb
 				PohniSe(cil.X, cil.Y, world);
 			}
 		}
 	}
+	
+	
+	// pŘEBYTEČNÁ energie se přemění na hmotnost
+	public void Rost() // Rozkazovací způsob od slovesa "růst" je divný slovo (ROSŤ! Dělej a rosť!)
+	{
+		if (Energie > Nastaveni.HraniceEnergieProRust && Hmotnost < Nastaveni.LimitHmotnostiProDeleni)
+		{
+			double prebytekEnergie = Energie - Nastaveni.HraniceEnergieProRust;
+			//organismus investuje do růstu max 2 jednotky za kolo (aby to bylo plynulé)
+			double prirustek = Math.Min(prebytekEnergie, 2);
+			
+			Energie -= prirustek;
+			Hmotnost += prirustek;
+		}
+	}
+	
+	
+	// Pokud má buňka dostatečnou hmotnost, energii a volné místo vedle sebe, rozdělí se a vrátí potomka.
+	public Organismus ZkusSeRozdelit(SimulationWorld world)
+	{
+		//  Kontrola podmínek pro dělení
+		if (Hmotnost < Nastaveni.LimitHmotnostiProDeleni) return null;
+		if (Energie <= Nastaveni.CenaEnergieZaDeleni + 5.0) return null; // musí zbýt aspoň trochu energie pro oba
 
+		// hledání volnéh políčka v okolí
+		List<Vector2I> volnaMista = world.GetVolnaSousedniPolicka(this.X, this.Y);
+		if (volnaMista.Count == 0) return null; // Není kam odložit potomka
+
+		// Vybere náhodné volné sousední políčko
+		Vector2I pozicePotomka = volnaMista[rng.Next(volnaMista.Count)];
+
+		// Děti nejsou zdarma (zaplatí vcenu za dělení)
+		Energie -= Nastaveni.CenaEnergieZaDeleni;
+
+		// Rozdělí hmotnost a zbývající energii podle genu GenDeliciPomer (něco zůstane rodiči a něco dostane potomek)
+		double hmotnostPotomka = this.Hmotnost * this.GenDeliciPomer;
+		this.Hmotnost -= hmotnostPotomka; // rodiči zůstane zbytek (50 % až 90 %). potomek může mít jen 10% až 50 %
+
+		double energiePotomka = this.Energie * this.GenDeliciPomer;
+		this.Energie -= energiePotomka;
+
+		//  vytvoření potomka potomka 
+		Organismus potomek = new Organismus();
+		potomek.X = pozicePotomka.X;
+		potomek.Y = pozicePotomka.Y;
+		potomek.Hmotnost = hmotnostPotomka;
+		potomek.Energie = energiePotomka;
+		potomek.Vek = 0;
+
+		// mutace
+		potomek.GenMiraFotosyntezy = MutujGen(this.GenMiraFotosyntezy);
+		potomek.GenMiraAbsorbce = MutujGen(this.GenMiraAbsorbce);
+		potomek.GenRychlostPohybu = MutujGen(this.GenRychlostPohybu);
+		potomek.GenDeliciPomer = MutujGen(this.GenDeliciPomer);
+		potomek.GenMaxVek = Math.Max(10, (int)Math.Round(MutujGen(this.GenMaxVek, 5.0)));
+
+		// POTOMEK UZŘE SVĚTLO SVĚTA!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+		world.PridejOrganismus(potomek);
+
+		return potomek;
+	}
+	
+	private double MutujGen(double puvodniHodnota, double sila = -1)
+	{
+		if (sila < 0)
+		{
+			sila = Nastaveni.SilaMutace;
+		}
+
+		if (rng.NextDouble() < Nastaveni.PravdepodobnostMutace)
+		{
+			// Náhodné číslo od -1.0 do +1.0 vynásobené silou mutace
+			double zmena = (rng.NextDouble() * 2.0 - 1.0) * sila;
+			return Math.Max(0.0, puvodniHodnota + zmena); // Pojistka proti záporným genům
+		}
+		return puvodniHodnota;
+	}
+	
+	
+	
 }

@@ -5,8 +5,8 @@ public partial class KameraOvladac2d : Camera2D
 {
 	// nastavení citlivosti a limitů zoomu
 	private float rychlostZoomu = 0.1f;
-	private float minZoom = 0.3f; // Maximální oddálení
-	private float maxZoom = 4.0f; // Maximální přiblížení
+	private float minZoom = 0.3f; 
+	private float maxZoom = 4.0f; 
 
 	private bool tahneMysi = false;
 

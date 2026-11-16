@@ -34,11 +34,11 @@ public partial class SimulationWorld : GodotObject
 			for (int y = 0; y < height; y++)
 			{
 				// hloubka jako číslo od 0 (hladina nahoře) do 1 (dno dole)
-				double hloubkaPomer = (double)y / Math.Max(1, (height - 1)); //Math.Max, aby se zamezilo případnému dělení nulou
+				double hloubkaPomer = (double)y / Math.Max(1, (height - 1)); //Math.Max, aby se zamezilo případnému dělení nulou, dkyby byl svět hodně úzký
 				
 				// Světlo klesá se čtvercem hloubky (POZDĚJI ZVÁŽIT ÚPRAVU NA REALISTIČTĚJŠÍ EXPONENCIÁLNÍ POKLES)
 				//na hladině je 100 % světla, na úplném dně zbude jen 5% 
-				double faktorSvetla = Math.Max(0.05, 1.0 - Math.Pow(hloubkaPomer, 0.6));
+				double faktorSvetla = Math.Max(0.05, 1.0 - Math.Pow(hloubkaPomer, 1.5));
 				
 				lightGrid[x, y] = globalLightIntensity * faktorSvetla;
 			}
