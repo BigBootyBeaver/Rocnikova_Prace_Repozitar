@@ -7,7 +7,7 @@ public partial class Organismus : GodotObject
 	// --- Pozice na mřížce ---
 	public int X { get; set; }
 	public int Y { get; set; }
-	private static Random rng = new Random(); // pro pohyb
+	private static Random rng = new Random(); // pro pohyb a mutace
 	
 	
 	// --- Aktuální stav (mění se každé kolo) ---
@@ -183,8 +183,8 @@ public partial class Organismus : GodotObject
 		if (Energie > Nastaveni.HraniceEnergieProRust && Hmotnost < Nastaveni.LimitHmotnostiProDeleni)
 		{
 			double prebytekEnergie = Energie - Nastaveni.HraniceEnergieProRust;
-			//organismus investuje do růstu max 2 jednotky za kolo (aby to bylo plynulé)
-			double prirustek = Math.Min(prebytekEnergie, 2);
+			//organismus investuje do růstu maximálně Nastaveni.MaxEnergieNaRustZaKolo jednotky za kolo (aby to bylo plynulé)
+			double prirustek = Math.Min(prebytekEnergie, Nastaveni.MaxEnergieNaRustZaKolo);
 			
 			Energie -= prirustek;
 			Hmotnost += prirustek;
@@ -224,12 +224,12 @@ public partial class Organismus : GodotObject
 		potomek.Energie = energiePotomka;
 		potomek.Vek = 0;
 
-		// mutace
-		potomek.GenMiraFotosyntezy = MutujGen(this.GenMiraFotosyntezy);
-		potomek.GenMiraAbsorbce = MutujGen(this.GenMiraAbsorbce);
-		potomek.GenRychlostPohybu = MutujGen(this.GenRychlostPohybu);
-		potomek.GenDeliciPomer = MutujGen(this.GenDeliciPomer);
-		potomek.GenMaxVek = Math.Max(10, (int)Math.Round(MutujGen(this.GenMaxVek, 5.0)));
+		// mutace (bere v potaz rozpětí hodnot genu, aby docházelo u všech gunů ke stejné procentuální změně)
+		potomek.GenMiraFotosyntezy = MutujGen(this.GenMiraFotosyntezy, Nastaveni.MinFotosynteza, Nastaveni.MaxFotosynteza);
+		potomek.GenMiraAbsorbce = MutujGen(this.GenMiraAbsorbce, Nastaveni.MinAbsorbce, Nastaveni.MaxAbsorbce);
+		potomek.GenRychlostPohybu = MutujGen(this.GenRychlostPohybu, Nastaveni.MinRychlostPohybu, Nastaveni.MaxRychlostPohybu);
+		potomek.GenDeliciPomer = MutujGen(this.GenDeliciPomer, Nastaveni.MinDeliciPomer, Nastaveni.MaxDeliciPomer);
+		potomek.GenMaxVek = (int)Math.Round(MutujGen(this.GenMaxVek, Nastaveni.MinMaxVek, Nastaveni.MaxMaxVek));
 
 		// POTOMEK UZŘE SVĚTLO SVĚTA!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		world.PridejOrganismus(potomek);
@@ -237,18 +237,16 @@ public partial class Organismus : GodotObject
 		return potomek;
 	}
 	
-	private double MutujGen(double puvodniHodnota, double sila = -1)
+	private double MutujGen(double puvodniHodnota, double min, double max)
 	{
-		if (sila < 0)
-		{
-			sila = Nastaveni.SilaMutace;
-		}
-
 		if (rng.NextDouble() < Nastaveni.PravdepodobnostMutace)
 		{
-			// Náhodné číslo od -1.0 do +1.0 vynásobené silou mutace
-			double zmena = (rng.NextDouble() * 2.0 - 1.0) * sila;
-			return Math.Max(0.0, puvodniHodnota + zmena); // Pojistka proti záporným genům
+			double rozpeti = max - min;
+			double maxZmena = rozpeti * Nastaveni.SilaMutace;
+			
+			double zmena = (rng.NextDouble() * 2.0 - 1.0) * maxZmena; // náhodné číslo od -1 do +1 vynásobené maximální změnou pro tento konkrétní gen
+			
+			return puvodniHodnota + zmena; // Kdyby něco: return Math.Max(0.0, puvodniHodnota + zmena); Pojistka proti záporným genům (to je ale už ošetřené ve vlastnostech get, set daných genů)
 		}
 		return puvodniHodnota;
 	}

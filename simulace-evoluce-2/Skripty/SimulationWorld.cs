@@ -28,7 +28,7 @@ public partial class SimulationWorld : GodotObject
 			}
 		}
 		*/
-		// pro klesající itenzitu světla
+		// pro klesající itenzitu světla (POZDĚJI ZVÁŽIT ÚPRAVU NA REALISTIČTĚJŠÍ EXPONENCIÁLNÍ POKLES)
 		for (int x = 0; x < width; x++) 
 		{
 			for (int y = 0; y < height; y++)

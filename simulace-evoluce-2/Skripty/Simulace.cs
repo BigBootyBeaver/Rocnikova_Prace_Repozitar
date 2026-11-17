@@ -241,19 +241,23 @@ public partial class Simulace : Node2D
 		double soucetRychlosti = 0;
 		double soucetFotosyntezy = 0;
 		double soucetDelicihoPomeru = 0;
+		double soucetMaxVeku = 0;
 
 		foreach (Organismus org in seznamOrganismu)
 		{
 			soucetRychlosti += org.GenRychlostPohybu;
 			soucetFotosyntezy += org.GenMiraFotosyntezy;
 			soucetDelicihoPomeru += org.GenDeliciPomer;
+			soucetMaxVeku += org.GenMaxVek;
+			
 		}
 
 		int pocet = seznamOrganismu.Count;
 		GD.Print($"Živých: {pocet}");
-		GD.Print($"Průměr. rychlost: {(soucetRychlosti / pocet):F2}"); 
+		GD.Print($"Průměr. rychlost: {(soucetRychlosti / pocet):F2}"); // F2 zaokrouhluje na 2 desetinná místa
 		GD.Print($"Fotosyntéza: {(soucetFotosyntezy / pocet):F2}");
 		GD.Print($"Dělící poměr: {(soucetDelicihoPomeru / pocet):F2}");
+		GD.Print($"Max Věk: {(soucetMaxVeku / pocet):F2}");
 		GD.Print("--------------------------------------------------"); 
 	}
 
