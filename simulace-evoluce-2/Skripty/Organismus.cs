@@ -47,7 +47,6 @@ public partial class Organismus : GodotObject
 		}
 	}
 	
-	
 	// --- GENETICKÝ KÓD (Evoluční vlastnosti - dědí se a mutují) ---
 	private double _genMiraFotosyntezy = Nastaveni.VychoziFotosynteza;
 	private double _genMiraAbsorbce = Nastaveni.VychoziAbsorbce;
@@ -93,16 +92,16 @@ public partial class Organismus : GodotObject
 		{
 			// 1. Fixní základní cena za to, že buňka vůbec žije
 			double zaklad = Nastaveni.ZakladniMetabolismus; 
-			// 2. Daň za fotosyntézu (čím výkonnější chloroplasty, tím dražší údržba)
-			double danZaFotosyntezu = GenMiraFotosyntezy * Nastaveni.DanZaFotosyntezu; 
-			// 3. Daň za dravost (udržování receptorů, enzymů, zbraní)
-			double danZaAbsorbci = GenMiraAbsorbce * Nastaveni.DanZaAbsorbci; 
-			// 4. Daň za POHYBOVÝ APARÁT
-			double danZaPohybovyAparat = GenRychlostPohybu * Nastaveni.DanZaPohybovyAparat; 
-			// 5. Daň za velikost (větší tělo spotřebuje víc energie na údržbu)
-			double danZaHmotnost = Hmotnost * Nastaveni.DanZaHmotnost; 
-			// 6. Daň za dlouhověkost (organismus musí vydávat energii ne vnitřní opravy, aby zpomalil stárnutí)
-			double danZaDlouhovekost = GenMaxVek * Nastaveni.DanZaDlouhovekost;
+			
+			double danZaFotosyntezu = Math.Pow(GenMiraFotosyntezy, 2) * Nastaveni.DanZaFotosyntezu;  //Daň za fotosyntézu (čím výkonnější chloroplasty, tím dražší údržba)
+			//
+			double danZaAbsorbci = danZaAbsorbci = Math.Pow(GenMiraAbsorbce, 2) * Nastaveni.DanZaAbsorbci;  // Daň za dravost (udržování receptorů, enzymů, zbraní)
+			//
+			double danZaPohybovyAparat = GenRychlostPohybu * Nastaveni.DanZaPohybovyAparat;   //  Daň za POHYBOVÝ APARÁT
+			// 
+			double danZaHmotnost = Hmotnost * Nastaveni.DanZaHmotnost; // Daň za velikost (větší tělo spotřebuje víc energie na údržbu)
+			// 
+			double danZaDlouhovekost = GenMaxVek * Nastaveni.DanZaDlouhovekost; //  Daň za dlouhověkost (organismus musí vydávat energii ne vnitřní opravy, aby zpomalil stárnutí)
 
 			return zaklad + danZaFotosyntezu + danZaAbsorbci + danZaPohybovyAparat + danZaHmotnost + danZaDlouhovekost;  
 		}
@@ -121,25 +120,86 @@ public partial class Organismus : GodotObject
 	public void ZijJednoKolo(SimulationWorld world) // poznámka bacha na pojmenování inntenzita světla pro přehlednost (je to na víc místech jako vnitřní parametr funkce).
 	{
 		Vek++;
-		// Organismus sám ví, kde stojí, a zeptá se světa na světlo na této pozici ("hello world?" - Organism)
+		// Organismus sám ví, kde stojí (protože ví, kde nestojí), a zeptá se světa na světlo na této pozici ("hello world?" - Organism)
 		double intenzitaSvetlaLokal = world.GetLightIntensity(this.X, this.Y);
 		Fotosyntetizuj(intenzitaSvetlaLokal);
+		
+		AbsorbujDetrit(world);
 		
 		ZkusSePohnout(world);
 		
 		Energie -= MiraMetabolismu;
 		
+		ZpracujToxicitu(world);
+		
 		Rost();
 	}
 	
-	public void Fotosyntetizuj(double intenzitaSvetla)
+	/*public void Fotosyntetizuj(double intenzitaSvetla)
 	{
 		
 		double ziskanaEnergie = intenzitaSvetla * GenMiraFotosyntezy;
 		Energie += ziskanaEnergie;
 		// GD.Print($"Zisk fotosyntezy: {ziskanaEnergie}");
 	}
+	*/
+	
+	public void Fotosyntetizuj(double intenzitaSvetla)
+	{
+		if (GenMiraFotosyntezy <= 0.0 || intenzitaSvetla <= 0.0) return;
 
+		// Michaelis-Mentenova saturace (klesající zisk při vysokém genu)    vzoreček: Ef = Gmax * G/(G+K)
+		double efektivitaChloroplastu = GenMiraFotosyntezy / (GenMiraFotosyntezy + Nastaveni.SaturaceFotosyntezy);
+
+		// trejd-off: silná membrána a enzymy pro absorpci stíní chloroplastům
+		double propustnostMembrany = Math.Exp(-Nastaveni.SilaStineniAbsorbci * GenMiraAbsorbce);
+
+		double ziskanaEnergie = intenzitaSvetla * Nastaveni.MaxZiskFotosyntezy * efektivitaChloroplastu * propustnostMembrany;
+		Energie += ziskanaEnergie;
+	}
+	
+	/*public void AbsorbujDetrit(SimulationWorld world)
+	{
+		if (GenMiraAbsorbce <= 0.0) return;
+
+		double kapacitaTraveni = GenMiraAbsorbce * Nastaveni.RychlostAbsorbceZaklad;
+		double snedeno = world.OdeberDetrit(this.X, this.Y, kapacitaTraveni);
+
+		if (snedeno > 0)
+		{
+			Energie += snedeno * Nastaveni.EfektivitaAbsorbce;
+		}
+	}
+	*/
+	
+	public void AbsorbujDetrit(SimulationWorld world)
+	{
+		if (GenMiraAbsorbce <= 0.0) return;
+
+		// Saturační křivka pro rychlost vstřebávání odpadu
+		double efektivitaTraveni = GenMiraAbsorbce / (GenMiraAbsorbce + Nastaveni.SaturaceAbsorbce);
+		double kapacitaTraveni = efektivitaTraveni * Nastaveni.RychlostAbsorbceZaklad * 2.0;
+
+		double snedeno = world.OdeberDetrit(this.X, this.Y, kapacitaTraveni);
+
+		if (snedeno > 0)
+		{
+			Energie += snedeno * Nastaveni.EfektivitaAbsorbce;
+		}
+	}
+	
+	
+	private void ZpracujToxicitu(SimulationWorld world)
+	{
+		double mnozstviDetritu = world.GetDetrit(this.X, this.Y);
+		if (mnozstviDetritu > Nastaveni.HraniceToxicityDetritu)
+		{
+			double prebytek = mnozstviDetritu - Nastaveni.HraniceToxicityDetritu;
+			double poskozeni = prebytek * Nastaveni.SilaToxicity;
+			Energie -= poskozeni;
+		}
+	}	
+	
 	public void PohniSe(int noveX, int noveY, SimulationWorld world) // ZVÁŽIT MOŽNOST 2X RYCHLOST = 2X VĚTŠÍ ENERGETICKÝ VÝDAJ ZA STEJNOU VZDÁLENOST
 	{
 		// Pokusí se přesunout ve světě. Pokud je políčko obsazené, tak se nic nestane

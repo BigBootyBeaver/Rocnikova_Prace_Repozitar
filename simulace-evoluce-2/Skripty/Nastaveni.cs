@@ -5,73 +5,155 @@ using System;
 // V budoucnu přidat grafické rozhraní na možnost si s tím hrát během simulace)
 public static class Nastaveni
 {
-	// SVĚT A VYKRESLOVÁNÍ 
-	public const double IntervalKola = 0.01; // 0.1s = 10 kroků za sekundu 
-	public const int PocetKolNaVypsaniStavu = 100;
-	public const int SirkaSveta = 50;
-	public const int VyskaSveta = 50;
-	public const int VelikostPolicka = 14;
-	public const double GlobalniIntenzitaSvetla = 1.8;
+	// --- SVĚT A VYKRESLOVÁNÍ ---
+	public static double IntervalKola { get; set; }
+	public static int PocetKolNaVypsaniStavu { get; set; }
+	public static int SirkaSveta { get; set; }
+	public static int VyskaSveta { get; set; }
+	public static int VelikostPolicka { get; set; }
+	public static double GlobalniIntenzitaSvetla { get; set; }
+	public static double ZakaleniVody { get; set; }
+	public static double SnizeniDetrituVCase { get; set; }
 
-	
-	
-	// METABOLISMUS (násobí se tím výdaje na konci kola pro každý organismus)
-	public const double ZakladniMetabolismus = 0.05;
-	public const double DanZaFotosyntezu = 0.2;
-	public const double DanZaAbsorbci = 0.5;
-	public const double DanZaPohybovyAparat = 0.6;
-	public const double DanZaHmotnost = 0.01;
-	public const double DanZaDlouhovekost = 0.005;
+	// --- METABOLISMUS ---
+	public static double ZakladniMetabolismus { get; set; }
+	public static double DanZaFotosyntezu { get; set; }
+	public static double DanZaAbsorbci { get; set; }
+	public static double DanZaPohybovyAparat { get; set; }
+	public static double DanZaHmotnost { get; set; }
+	public static double DanZaDlouhovekost { get; set; }
 
-	
-	
-	// POHYB (také platí pro všechny organismy)
-	public const double ZakladniCenaPohybu = 0.1;
-	public const double CenaPohybuZaHmotnost = 0.04;
+	// --- POHYB ---
+	public static double ZakladniCenaPohybu { get; set; }
+	public static double CenaPohybuZaHmotnost { get; set; }
 
-	
-	
-	// ROZMNOŽOVÁNÍ A MUTACE (taky provšechny organismy) NĚCO Z TOHO POTOM NASTAVIT JAKO GENY
-	public const double LimitHmotnostiProDeleni = 60;
-	public const double MinimalniEnergieProDeleni = 40;
-	public const double CenaEnergieZaDeleni = 10;
-	public const double SilaMutace = 0.05; // o kolik se gen muže změnit v procentech
-	public const double PravdepodobnostMutace = 0.2;
-	
-	
-	
-	//RŮST
-	public const double HraniceEnergieProRust = 40; 
-	public const double MaxEnergieNaRustZaKolo = 2.0; 
-	 
+	// --- ROZMNOŽOVÁNÍ A MUTACE ---
+	public static double LimitHmotnostiProDeleni { get; set; }
+	public static double MinimalniEnergieProDeleni { get; set; }
+	public static double CenaEnergieZaDeleni { get; set; }
+	public static double SilaMutace { get; set; }
+	public static double PravdepodobnostMutace { get; set; }
 
-	
-	//LIMITY GENŮ (Min a Max hodnoty) 
-	public const double MinFotosynteza = 0.0;
-	public const double MaxFotosynteza = 3.0;
+	// --- RŮST ---
+	public static double HraniceEnergieProRust { get; set; }
+	public static double MaxEnergieNaRustZaKolo { get; set; }
 
-	public const double MinAbsorbce = 0.0;
-	public const double MaxAbsorbce = 3.0;
+	// --- LIMITY GENŮ (Min a Max hodnoty) ---
+	public static double MinFotosynteza { get; set; }
+	public static double MaxFotosynteza { get; set; }
 
-	public const double MinRychlostPohybu = 0.0;
-	public const double MaxRychlostPohybu = 1.0;
+	public static double MinAbsorbce { get; set; }
+	public static double MaxAbsorbce { get; set; }
 
-	public const double MinDeliciPomer = 0.1;
-	public const double MaxDeliciPomer = 0.5;
+	public static double MinRychlostPohybu { get; set; }
+	public static double MaxRychlostPohybu { get; set; }
 
-	public const int MinMaxVek = 20;
-	public const int MaxMaxVek = 300;
-	
-	
-	
-	// VÝCHOZÍ HODNOTY PRO PRVNÍ ORGANISMUS 
-	public const double VychoziEnergie = 60.0;
-	public const double VychoziHmotnost = 50.0;
-	
-	public const double VychoziFotosynteza = 1.4;
-	public const double VychoziAbsorbce = 0.0;
-	public const double VychoziRychlostPohybu = 0.1; //pravděpodobnost na provedení pohybu každé kolo (0.0 až 1.0)
-	public const double VychoziDeliciPomer = 0.3;
-	public const int VychoziMaxVek = 150;
-	
+	public static double MinDeliciPomer { get; set; }
+	public static double MaxDeliciPomer { get; set; }
+
+	public static int MinMaxVek { get; set; }
+	public static int MaxMaxVek { get; set; }
+
+	// --- VÝCHOZÍ HODNOTY PRO PRVNÍ ORGANISMUS ---
+	public static double VychoziEnergie { get; set; }
+	public static double VychoziHmotnost { get; set; }
+
+	public static double VychoziFotosynteza { get; set; }
+	public static double VychoziAbsorbce { get; set; }
+	public static double VychoziRychlostPohybu { get; set; }
+	public static double VychoziDeliciPomer { get; set; }
+	public static int VychoziMaxVek { get; set; }
+
+	// --- ORGANICKÁ HMOTA (DETRIT) A TOXICITA ---
+	public static double HraniceToxicityDetritu { get; set; }
+	public static double SilaToxicity { get; set; }
+	public static double EfektivitaAbsorbce { get; set; }
+	public static double RychlostAbsorbceZaklad { get; set; }
+
+	// --- NELINEÁRNÍ METABOLISMUS A SATURACE ---
+	public static double MaxZiskFotosyntezy { get; set; }
+	public static double SaturaceFotosyntezy { get; set; }
+	public static double SaturaceAbsorbce { get; set; }
+	public static double SilaStineniAbsorbci { get; set; }
+
+	// statický konstruktor (automaticky načte výchozí hodnoty při spuštění programu)
+	static Nastaveni()
+	{
+		ResetNaVychozi();
+	}
+
+	// BACHA moc nesahat (jsou tu uložené výchozí parametry, prři nichž simulace jakž takž funguje)
+	public static void ResetNaVychozi()
+	{
+		// SVĚT A VYKRESLOVÁNÍ
+		IntervalKola = 0.01;
+		PocetKolNaVypsaniStavu = 100;
+		SirkaSveta = 100;
+		VyskaSveta = 100;
+		VelikostPolicka = 14;
+		GlobalniIntenzitaSvetla = 1.3;
+		ZakaleniVody = 1.0;
+		SnizeniDetrituVCase = 0.001;
+
+		// METABOLISMUS
+		ZakladniMetabolismus = 0.05;
+		DanZaFotosyntezu = 0.2;
+		DanZaAbsorbci = 0.2;
+		DanZaPohybovyAparat = 0.15;
+		DanZaHmotnost = 0.01;
+		DanZaDlouhovekost = 0.007;
+
+		// POHYB
+		ZakladniCenaPohybu = 0.05;
+		CenaPohybuZaHmotnost = 0.04;
+
+		// ROZMNOŽOVÁNÍ A MUTACE
+		LimitHmotnostiProDeleni = 60.0;
+		MinimalniEnergieProDeleni = 40.0;
+		CenaEnergieZaDeleni = 10.0;
+		SilaMutace = 0.08;
+		PravdepodobnostMutace = 0.2;
+
+		// RŮST
+		HraniceEnergieProRust = 40.0;
+		MaxEnergieNaRustZaKolo = 5.0;
+
+		// LIMITY GENŮ
+		MinFotosynteza = 0.0;
+		MaxFotosynteza = 2.0;
+
+		MinAbsorbce = 0.0;
+		MaxAbsorbce = 0.5;
+
+		MinRychlostPohybu = 0.0;
+		MaxRychlostPohybu = 1.0;
+
+		MinDeliciPomer = 0.1;
+		MaxDeliciPomer = 0.5;
+
+		MinMaxVek = 20;
+		MaxMaxVek = 300;
+
+		// VÝCHOZÍ HODNOTY PRO PRVNÍ ORGANISMUS
+		VychoziEnergie = 60.0;
+		VychoziHmotnost = 50.0;
+
+		VychoziFotosynteza = 1.8;
+		VychoziAbsorbce = 0.1;
+		VychoziRychlostPohybu = 0.0;
+		VychoziDeliciPomer = 0.3;
+		VychoziMaxVek = 120;
+
+		// ORGANICKÁ HMOTA (DETRIT) A TOXICITA
+		HraniceToxicityDetritu = 80.0;
+		SilaToxicity = 0.05;
+		EfektivitaAbsorbce = 0.5;
+		RychlostAbsorbceZaklad = 4.0;
+
+		// NELINEÁRNÍ METABOLISMUS A SATURACE
+		MaxZiskFotosyntezy = 3.5;
+		SaturaceFotosyntezy = 1.0;
+		SaturaceAbsorbce = 1.0;
+		SilaStineniAbsorbci = 1.2;
+	}
 }

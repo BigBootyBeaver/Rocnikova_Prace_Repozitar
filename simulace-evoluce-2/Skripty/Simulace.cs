@@ -6,7 +6,7 @@ public partial class Simulace : Node2D
 {
 	
 	private SimulationWorld world;
-	private double elapsedTime = 0.0; // 
+	private double elapsedTime = 0.0; // <- zapomněl jsem, k čemu to je
 	private double casovacKola = 0.0;
 	private bool simulaceBezi = true; // true = Na začátku se rovnou spustí. false = na začatku zastavený
 	private int cisloKola = 0;
@@ -19,7 +19,8 @@ public partial class Simulace : Node2D
 	public override void _Process(double delta)
 	{
 		if (!simulaceBezi) return;
-
+		if (JePauza) return;
+		
 		casovacKola += delta;
 
 		// Jakmile uplyne nastavený interval (např. 0.1 s), odehraje se jedno kolo
@@ -33,7 +34,8 @@ public partial class Simulace : Node2D
 	private void ProvedKoloSimulace()
 	{
 		cisloKola++;
-
+		world.RozlozDetritVCase(Nastaveni.SnizeniDetrituVCase); // pomalé snižování dedritu v prostředí
+		
 		for (int i = seznamOrganismu.Count - 1; i >= 0; i--) // prochází seznam odzadu kvůli posunování indexů během mazání organismů
 		{
 			Organismus org = seznamOrganismu[i];
@@ -44,6 +46,7 @@ public partial class Simulace : Node2D
 			// 2. Kontrola smrti nebo rozmnožení
 			if (org.JeMrtvy)
 			{
+				world.PridejDetrit(org.X, org.Y, org.Hmotnost);
 				world.OdeberOrganismus(org);
 				seznamOrganismu.RemoveAt(i);
 			}
@@ -70,30 +73,12 @@ public partial class Simulace : Node2D
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
+		RestartujSvet();
 		
-		world = new SimulationWorld(Nastaveni.SirkaSveta, Nastaveni.VyskaSveta, Nastaveni.GlobalniIntenzitaSvetla);
-		
-		for (int i = 0; i < 3; i++) 
-		{
-			Organismus org = new Organismus();
-			org.X = 1 + i*5;
-			org.Y = 5 + i*15;
-			org.Energie = Nastaveni.VychoziEnergie;
-			org.Hmotnost = Nastaveni.VychoziHmotnost;
-			org.Vek = 0;
-			
-			
-			if (world.PridejOrganismus(org)) // Přidá organismus do mřížky na ukládání polohy a pouze pokud se to povede, mrskne ho i do seznnamOrganismu
-			{
-				seznamOrganismu.Add(org);
-			}
-		}
-		
-		
-		GD.Print("Experiment zahájen.");
-		VypisStav();
-		GD.Print("Stiskni MEZERNÍK pro další krok.");
-		QueueRedraw();
+		// Pro ui panel
+		UIPanel uiPanel = new UIPanel();
+		AddChild(uiPanel);
+		uiPanel.Inicializuj(this);
 	
 	}
 
@@ -188,8 +173,32 @@ public partial class Simulace : Node2D
 				DrawRect(policko, barvaVody, true);
 			}
 		}
+		// 2. VRSTVA: Organická hmota (detrit) na políčkách
+		for (int x = 0; x < Nastaveni.SirkaSveta; x++)
+		{
+			for (int y = 0; y < Nastaveni.VyskaSveta; y++)
+			{
+				double mnozstvi = world.GetDetrit(x, y);
+				if (mnozstvi > 1.0)
+				{
+					Rect2 obdelnik = new Rect2(
+						x * Nastaveni.VelikostPolicka,
+						y * Nastaveni.VelikostPolicka,
+						Nastaveni.VelikostPolicka,
+						Nastaveni.VelikostPolicka
+					);
 
-		// 2. VRSTVA: čáry mřížky (ALE DĚLÁ TO TROCHU BORDEL PŘI ODDÁLENÍ, NĚCO S TÍM UDĚLAT)
+					// Čím víc detritu, tím méně průhledná hnědá (při překročení toxicity přechází do varovné oranžovo-červené)
+					float pruhlednost = Mathf.Clamp((float)(mnozstvi / 150.0), 0.05f, 0.65f);
+					Color barvaDetritu = mnozstvi > Nastaveni.HraniceToxicityDetritu 
+						? new Color(0.8f, 0.2f, 0.1f, pruhlednost)  // Toxická zóna
+						: new Color(0.55f, 0.4f, 0.2f, pruhlednost); // Běžný organický odpad
+
+					DrawRect(obdelnik, barvaDetritu, true);
+				}
+			}
+		}
+		// 3. VRSTVA: čáry mřížky (ALE DĚLÁ TO TROCHU BORDEL PŘI ODDÁLENÍ, NĚCO S TÍM UDĚLAT)
 		Color barvaCary = new Color(1f, 1f, 1f, 0.08f); // formát RGB - bílá. čtvrtý číslo nastavuje 8% viditelnost
 		for (int x = 0; x <= Nastaveni.SirkaSveta; x++)
 		{
@@ -200,7 +209,7 @@ public partial class Simulace : Node2D
 			DrawLine(new Vector2(0, y * Nastaveni.VelikostPolicka), new Vector2(Nastaveni.SirkaSveta * Nastaveni.VelikostPolicka, y * Nastaveni.VelikostPolicka), barvaCary, 1.0f);
 		}
 
-		// 3. VRSTVA: živé organismy navrch
+		// 4. VRSTVA: živé organismy navrch
 		foreach (Organismus org in seznamOrganismu)
 		{
 			Rect2 obdelnikBunky = new Rect2(
@@ -242,13 +251,14 @@ public partial class Simulace : Node2D
 		double soucetFotosyntezy = 0;
 		double soucetDelicihoPomeru = 0;
 		double soucetMaxVeku = 0;
-
+		double soucetMiryAbsorbce =0;
 		foreach (Organismus org in seznamOrganismu)
 		{
 			soucetRychlosti += org.GenRychlostPohybu;
 			soucetFotosyntezy += org.GenMiraFotosyntezy;
 			soucetDelicihoPomeru += org.GenDeliciPomer;
 			soucetMaxVeku += org.GenMaxVek;
+			soucetMiryAbsorbce += org.GenMiraAbsorbce;
 			
 		}
 
@@ -258,7 +268,71 @@ public partial class Simulace : Node2D
 		GD.Print($"Fotosyntéza: {(soucetFotosyntezy / pocet):F2}");
 		GD.Print($"Dělící poměr: {(soucetDelicihoPomeru / pocet):F2}");
 		GD.Print($"Max Věk: {(soucetMaxVeku / pocet):F2}");
+		GD.Print($"Absorbce: {(soucetMiryAbsorbce / pocet):F2}");
 		GD.Print("--------------------------------------------------"); 
 	}
+}
 
+
+// VĚCI K UI PANELU
+public partial class Simulace 
+{
+	// Zpřístupní svět a stav pauzy pro UIPanel
+	public SimulationWorld World => world;
+	public bool JePauza { get; set; } = false;
+	public int AktualniPohled { get; set; } = 1; // 1 = výchozí, 2 = foto, 3 = pohyb, 4 = absorbce, 5 = věk
+
+
+	// Metoda pro úplný restart světa s aktuálními hodnotami v Nastaveni
+	public void RestartujSvet()
+	{
+		cisloKola = 0;
+		casovacKola = 0.0;
+		seznamOrganismu.Clear();
+
+		world = new SimulationWorld(Nastaveni.SirkaSveta, Nastaveni.VyskaSveta, Nastaveni.GlobalniIntenzitaSvetla);
+
+		for (int i = 0; i < 4; i++) 
+		{
+			Organismus org = new Organismus();
+			org.X = 1 + i * 20;
+			org.Y = 0;
+			org.Energie = Nastaveni.VychoziEnergie;
+			org.Hmotnost = Nastaveni.VychoziHmotnost;
+			org.Vek = 0;
+
+			if (world.PridejOrganismus(org))
+			{
+				seznamOrganismu.Add(org);
+			}
+		}
+
+		GD.Print("Experiment zahájen.");
+		VypisStav();
+		GD.Print("Stiskni MEZERNÍK pro další krok.");
+		QueueRedraw();
+	}
+
+	// Metoda pro získání živých statistik do UI panelu
+	public string ZiskejStatistikyText()
+	{
+		if (seznamOrganismu.Count == 0)
+			return $"Kolo: {cisloKola}\nPopulace: 0 (VYHYNULO)";
+
+		double sumFoto = 0, sumAbs = 0, sumPohyb = 0, sumDeleni = 0, sumVek = 0;
+		foreach (var org in seznamOrganismu)
+		{
+			sumFoto += org.GenMiraFotosyntezy;
+			sumAbs += org.GenMiraAbsorbce;
+			sumPohyb += org.GenRychlostPohybu;
+			sumDeleni += org.GenDeliciPomer;
+			sumVek += org.GenMaxVek;
+		}
+
+		int pocet = seznamOrganismu.Count;
+		return $"Kolo: {cisloKola}  |  Živých buněk: {pocet}\n" +
+			   $"Prům. Fotosyntéza: {(sumFoto / pocet):F2}  |  Absorbce: {(sumAbs / pocet):F2}\n" +
+			   $"Prům. Pohyb: {(sumPohyb / pocet):F2}  |  Dělení: {(sumDeleni / pocet):F2}  |  MaxVěk: {(sumVek / pocet):F0}";
+	}
+	
 }
