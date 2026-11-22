@@ -99,14 +99,16 @@ public partial class UIPanel : CanvasLayer
 		PridejPosuvnik(seznamNastaveni, "Hranice toxicity", 10.0, 300.0, 5.0, () => Nastaveni.HraniceToxicityDetritu, v => Nastaveni.HraniceToxicityDetritu = v);
 		PridejPosuvnik(seznamNastaveni, "Síla toxicity", 0.0, 1.0, 0.01, () => Nastaveni.SilaToxicity, v => Nastaveni.SilaToxicity = v);
 		PridejPosuvnik(seznamNastaveni, "Efektivita absorbce", 0.1, 1.0, 0.05, () => Nastaveni.EfektivitaAbsorbce, v => Nastaveni.EfektivitaAbsorbce = v);
-		PridejPosuvnik(seznamNastaveni, "Rychlost absorbce", 0.5, 10.0, 0.5, () => Nastaveni.RychlostAbsorbceZaklad, v => Nastaveni.RychlostAbsorbceZaklad = v);
+		
 
 		// --- SEKCE: METABOLISMUS A SATURACE ---
 		PridejNadpis(seznamNastaveni, "METABOLISMUS A SATURACE");
-		PridejPosuvnik(seznamNastaveni, "Max zisk fotosyntézy", 1.0, 8.0, 0.1, () => Nastaveni.MaxZiskFotosyntezy, v => Nastaveni.MaxZiskFotosyntezy = v);
+		PridejPosuvnik(seznamNastaveni, "Rychlost absorbce", 0.5, 10.0, 0.5, () => Nastaveni.RychlostAbsorbce, v => Nastaveni.RychlostAbsorbce = v);
+		PridejPosuvnik(seznamNastaveni, "Rychlost fotosyntézy", 1.0, 8.0, 0.1, () => Nastaveni.RychlostFotosyntezy, v => Nastaveni.RychlostFotosyntezy = v);
 		PridejPosuvnik(seznamNastaveni, "Saturace fotosyntézy (K)", 0.1, 3.0, 0.1, () => Nastaveni.SaturaceFotosyntezy, v => Nastaveni.SaturaceFotosyntezy = v);
 		PridejPosuvnik(seznamNastaveni, "Saturace absorbce (K)", 0.1, 3.0, 0.1, () => Nastaveni.SaturaceAbsorbce, v => Nastaveni.SaturaceAbsorbce = v);
 		PridejPosuvnik(seznamNastaveni, "Stínění absorbcí", 0.0, 3.0, 0.1, () => Nastaveni.SilaStineniAbsorbci, v => Nastaveni.SilaStineniAbsorbci = v);
+		PridejPosuvnik(seznamNastaveni, "Stínění fotosyntézou", 0.0, 3.0, 0.1, () => Nastaveni.SilaStineniFotosyntezou, v => Nastaveni.SilaStineniFotosyntezou = v);
 		PridejPosuvnik(seznamNastaveni, "Daň za fotosyntézu", 0.0, 1.0, 0.02, () => Nastaveni.DanZaFotosyntezu, v => Nastaveni.DanZaFotosyntezu = v);
 		PridejPosuvnik(seznamNastaveni, "Daň za absorbci", 0.0, 1.0, 0.02, () => Nastaveni.DanZaAbsorbci, v => Nastaveni.DanZaAbsorbci = v);
 		PridejPosuvnik(seznamNastaveni, "Daň za pohyb", 0.0, 1.0, 0.02, () => Nastaveni.DanZaPohybovyAparat, v => Nastaveni.DanZaPohybovyAparat = v);

@@ -154,7 +154,7 @@ public partial class Organismus : GodotObject
 		// trejd-off: silná membrána a enzymy pro absorpci stíní chloroplastům
 		double propustnostMembrany = Math.Exp(-Nastaveni.SilaStineniAbsorbci * GenMiraAbsorbce);
 
-		double ziskanaEnergie = intenzitaSvetla * Nastaveni.MaxZiskFotosyntezy * efektivitaChloroplastu * propustnostMembrany;
+		double ziskanaEnergie = intenzitaSvetla * Nastaveni.RychlostFotosyntezy * efektivitaChloroplastu * propustnostMembrany;
 		Energie += ziskanaEnergie;
 	}
 	
@@ -178,9 +178,9 @@ public partial class Organismus : GodotObject
 
 		// Saturační křivka pro rychlost vstřebávání odpadu
 		double efektivitaTraveni = GenMiraAbsorbce / (GenMiraAbsorbce + Nastaveni.SaturaceAbsorbce);
-		double kapacitaTraveni = efektivitaTraveni * Nastaveni.RychlostAbsorbceZaklad * 2.0;
+		double kapacitaTraveni = Nastaveni.RychlostAbsorbce * efektivitaTraveni * Math.Exp(-Nastaveni.SilaStineniFotosyntezou * GenMiraFotosyntezy); //* 2.0;--------------------------------------------------------------------------------------------------                                                                                           
 
-		double snedeno = world.OdeberDetrit(this.X, this.Y, kapacitaTraveni);
+		double snedeno = world.OdeberDetrit(this.X, this.Y, kapacitaTraveni) + world.OdeberDetrit(this.X-1, this.Y-1, kapacitaTraveni) + world.OdeberDetrit(this.X+1, this.Y+1, kapacitaTraveni) + world.OdeberDetrit(this.X-1, this.Y+1, kapacitaTraveni) + world.OdeberDetrit(this.X+1, this.Y-1, kapacitaTraveni);
 
 		if (snedeno > 0)
 		{
@@ -310,7 +310,5 @@ public partial class Organismus : GodotObject
 		}
 		return puvodniHodnota;
 	}
-	
-	
 	
 }

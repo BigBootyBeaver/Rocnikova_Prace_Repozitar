@@ -68,13 +68,14 @@ public static class Nastaveni
 	public static double HraniceToxicityDetritu { get; set; }
 	public static double SilaToxicity { get; set; }
 	public static double EfektivitaAbsorbce { get; set; }
-	public static double RychlostAbsorbceZaklad { get; set; }
 
 	// --- NELINEÁRNÍ METABOLISMUS A SATURACE ---
-	public static double MaxZiskFotosyntezy { get; set; }
+	public static double RychlostAbsorbce { get; set; } // RychlostAbsorbceZaklad 
+	public static double RychlostFotosyntezy { get; set; } //MaxZiskFotosyntezy
 	public static double SaturaceFotosyntezy { get; set; }
 	public static double SaturaceAbsorbce { get; set; }
 	public static double SilaStineniAbsorbci { get; set; }
+	public static double SilaStineniFotosyntezou { get; set; }
 
 	// statický konstruktor (automaticky načte výchozí hodnoty při spuštění programu)
 	static Nastaveni()
@@ -123,7 +124,7 @@ public static class Nastaveni
 		MaxFotosynteza = 2.0;
 
 		MinAbsorbce = 0.0;
-		MaxAbsorbce = 0.5;
+		MaxAbsorbce = 1.0;
 
 		MinRychlostPohybu = 0.0;
 		MaxRychlostPohybu = 1.0;
@@ -148,12 +149,13 @@ public static class Nastaveni
 		HraniceToxicityDetritu = 80.0;
 		SilaToxicity = 0.05;
 		EfektivitaAbsorbce = 0.5;
-		RychlostAbsorbceZaklad = 4.0;
-
+		
 		// NELINEÁRNÍ METABOLISMUS A SATURACE
-		MaxZiskFotosyntezy = 3.5;
+		RychlostAbsorbce = 4.0;
+		RychlostFotosyntezy = 3.5; //MaxZiskFotosyntezy
 		SaturaceFotosyntezy = 1.0;
 		SaturaceAbsorbce = 1.0;
-		SilaStineniAbsorbci = 1.2;
+		SilaStineniAbsorbci = 1;
+		SilaStineniFotosyntezou = 1;
 	}
 }
