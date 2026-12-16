@@ -200,7 +200,17 @@ public partial class SimulationWorld
 	public void PridejDetrit(int x, int y, double mnozstvi)
 	{
 		if (x < 0 || x >= Width || y < 0 || y >= Height || mnozstvi <= 0) return;
-		detrit[x, y] += mnozstvi;
+		
+		double novaKoncentrace = mnozstvi * Nastaveni.PomerPrevoduNaOrganickouHmotu;
+		if (novaKoncentrace <= Nastaveni.MaxKoncentraceDetritu) 
+		{
+			detrit[x, y] += novaKoncentrace;
+		}
+		else 
+		{
+			detrit[x, y] = Nastaveni.MaxKoncentraceDetritu;
+		}
+		
 	}
 
 	

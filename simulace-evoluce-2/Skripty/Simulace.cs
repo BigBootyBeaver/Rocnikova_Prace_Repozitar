@@ -8,7 +8,7 @@ public partial class Simulace : Node2D
 	private SimulationWorld world;
 	private double elapsedTime = 0.0; // <- zapomněl jsem, k čemu to je
 	private double casovacKola = 0.0;
-	private bool simulaceBezi = true; // true = Na začátku se rovnou spustí. false = na začatku zastavený
+	// private bool simulaceBezi = true; // true = Na začátku se rovnou spustí. false = na začatku zastavený
 	private int cisloKola = 0;
 	
 	
@@ -18,7 +18,7 @@ public partial class Simulace : Node2D
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
-		if (!simulaceBezi) return;
+		//if (!simulaceBezi) return;
 		if (JePauza) return;
 		
 		casovacKola += delta;
@@ -93,11 +93,12 @@ public partial class Simulace : Node2D
 				// MEZERNÍK: Přepíná Pauza / Běh
 				if (keyEvent.Keycode == Key.Space)
 				{
-					simulaceBezi = !simulaceBezi;
-					GD.Print(simulaceBezi ? ">>> Simulace SPUŠTĚNA <<<" : "=== Simulace POZASTAVENA ===");
+					//simulaceBezi = !simulaceBezi;
+					PrepnoutPauzu();
+					//GD.Print(simulaceBezi ? ">>> Simulace SPUŠTĚNA <<<" : "=== Simulace POZASTAVENA ===");
 				}
 				// ŠIPKA VPRAVO: Udělá 1 krok ručně v pauze
-				else if (keyEvent.Keycode == Key.Right && !simulaceBezi)
+				else if (keyEvent.Keycode == Key.Right && JePauza)
 				{
 					ProvedKoloSimulace();
 				}
@@ -279,7 +280,27 @@ public partial class Simulace
 {
 	// Zpřístupní svět a stav pauzy pro UIPanel
 	public SimulationWorld World => world;
-	public bool JePauza { get; set; } = false;
+	
+	public event Action<bool> ZmenaPauzy; // dá vědět ui panelu, jestli se pauza změnila (mezerník i talčítko v ui panelu)
+	private bool jePauza = false;
+	
+	public bool JePauza 
+	{ 
+		get => jePauza;
+		set
+		{
+			if (jePauza == value) return;
+			jePauza = value;
+			GD.Print(jePauza ? "=== Simulace POZASTAVENA ===" : ">>> Simulace SPUŠTĚNA <<<");
+			ZmenaPauzy?.Invoke(jePauza);
+		}
+	}
+
+	public void PrepnoutPauzu()
+	{
+		JePauza = !JePauza;
+	}
+	
 	public int AktualniPohled { get; set; } = 1; // 1 = výchozí, 2 = foto, 3 = pohyb, 4 = absorbce, 5 = věk
 
 

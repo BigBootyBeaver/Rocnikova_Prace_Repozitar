@@ -93,9 +93,11 @@ public partial class Organismus : GodotObject
 			// 1. Fixní základní cena za to, že buňka vůbec žije
 			double zaklad = Nastaveni.ZakladniMetabolismus; 
 			
-			double danZaFotosyntezu = Math.Pow(GenMiraFotosyntezy, 2) * Nastaveni.DanZaFotosyntezu;  //Daň za fotosyntézu (čím výkonnější chloroplasty, tím dražší údržba)
+			// double danZaFotosyntezu = Math.Pow(GenMiraFotosyntezy, 2) * Nastaveni.DanZaFotosyntezu;  //Daň za fotosyntézu (čím výkonnější chloroplasty, tím dražší údržba)
+			double danZaFotosyntezu = GenMiraFotosyntezy * Nastaveni.DanZaFotosyntezu;
 			//
-			double danZaAbsorbci = danZaAbsorbci = Math.Pow(GenMiraAbsorbce, 2) * Nastaveni.DanZaAbsorbci;  // Daň za dravost (udržování receptorů, enzymů, zbraní)
+			//double danZaAbsorbci = Math.Pow(GenMiraAbsorbce, 2) * Nastaveni.DanZaAbsorbci;  // Daň za dravost (udržování receptorů, enzymů, zbraní)
+			double danZaAbsorbci = GenMiraAbsorbce * Nastaveni.DanZaAbsorbci;
 			//
 			double danZaPohybovyAparat = GenRychlostPohybu * Nastaveni.DanZaPohybovyAparat;   //  Daň za POHYBOVÝ APARÁT
 			// 
@@ -184,7 +186,7 @@ public partial class Organismus : GodotObject
 
 		if (snedeno > 0)
 		{
-			Energie += snedeno * Nastaveni.EfektivitaAbsorbce;
+			Energie += snedeno ; //* Nastaveni.EfektivitaAbsorbce;
 		}
 	}
 	

@@ -49,11 +49,24 @@ public partial class UIPanel : CanvasLayer
 		HBoxContainer radekOvladani = new HBoxContainer();
 		hlavniSloupec.AddChild(radekOvladani);
 
-		tlacitkoPauza = new Button { Text = "Pauza", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		tlacitkoPauza.Pressed += () =>
+		tlacitkoPauza = new Button 
+		{
+			Text = "Pauza",
+			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+			FocusMode = Control.FocusModeEnum.None // Důležité! Zabrání tomu, aby mezerník znovu "klikl" na tlačítko
+		};
+		
+		tlacitkoPauza.Pressed += () => simulace.PrepnoutPauzu();
+		/*
 		{
 			simulace.JePauza = !simulace.JePauza;
 			tlacitkoPauza.Text = simulace.JePauza ? "Pokračovat" : "Pauza";
+		}; */
+		
+		// Kdykoli se změní stav pauzy (klávesou i myší), aktualizuje se text tlačítka
+		simulace.ZmenaPauzy += (jePozastaveno) =>
+		{
+			tlacitkoPauza.Text = jePozastaveno ? "Pokračovat" : "Pauza";
 		};
 		radekOvladani.AddChild(tlacitkoPauza);
 
@@ -82,11 +95,16 @@ public partial class UIPanel : CanvasLayer
 		ScrollContainer scroll = new ScrollContainer();
 		scroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
 		hlavniSloupec.AddChild(scroll);
+		
+		MarginContainer okrajSeznamu = new MarginContainer();
+		okrajSeznamu.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		okrajSeznamu.AddThemeConstantOverride("margin_right", 14);
+		scroll.AddChild(okrajSeznamu);
 
 		VBoxContainer seznamNastaveni = new VBoxContainer();
 		seznamNastaveni.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 		seznamNastaveni.AddThemeConstantOverride("separation", 6);
-		scroll.AddChild(seznamNastaveni);
+		okrajSeznamu.AddChild(seznamNastaveni);
 
 		// --- SEKCE: PROSTŘEDÍ A SVĚT ---
 		PridejNadpis(seznamNastaveni, "PROSTŘEDÍ A SVĚT");
@@ -96,9 +114,10 @@ public partial class UIPanel : CanvasLayer
 
 		// --- SEKCE: DETRIT A TOXICITA ---
 		PridejNadpis(seznamNastaveni, "DETRIT A TOXICITA");
-		PridejPosuvnik(seznamNastaveni, "Hranice toxicity", 10.0, 300.0, 5.0, () => Nastaveni.HraniceToxicityDetritu, v => Nastaveni.HraniceToxicityDetritu = v);
+		PridejPosuvnik(seznamNastaveni, "Maximální koncentrace detritu", 0.0, 600, 5, () => Nastaveni.MaxKoncentraceDetritu, v => Nastaveni.MaxKoncentraceDetritu = v);
+		PridejPosuvnik(seznamNastaveni, "Hranice toxicity", 10.0, 600.0, 5.0, () => Nastaveni.HraniceToxicityDetritu, v => Nastaveni.HraniceToxicityDetritu = v);
 		PridejPosuvnik(seznamNastaveni, "Síla toxicity", 0.0, 1.0, 0.01, () => Nastaveni.SilaToxicity, v => Nastaveni.SilaToxicity = v);
-		PridejPosuvnik(seznamNastaveni, "Efektivita absorbce", 0.1, 1.0, 0.05, () => Nastaveni.EfektivitaAbsorbce, v => Nastaveni.EfektivitaAbsorbce = v);
+		PridejPosuvnik(seznamNastaveni, "Poměr převodu hmotnosti na organickou hmotu", 0.1, 1.0, 0.05, () => Nastaveni.PomerPrevoduNaOrganickouHmotu, v => Nastaveni.PomerPrevoduNaOrganickouHmotu = v);
 		
 
 		// --- SEKCE: METABOLISMUS A SATURACE ---
@@ -168,7 +187,8 @@ public partial class UIPanel : CanvasLayer
 			MinValue = min,
 			MaxValue = max,
 			Step = krok,
-			Value = getter()
+			Value = getter(),
+			Scrollable = false,
 		};
 		kontejner.AddChild(slider);
 

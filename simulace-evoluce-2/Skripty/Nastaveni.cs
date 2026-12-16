@@ -67,7 +67,10 @@ public static class Nastaveni
 	// --- ORGANICKÁ HMOTA (DETRIT) A TOXICITA ---
 	public static double HraniceToxicityDetritu { get; set; }
 	public static double SilaToxicity { get; set; }
+	public static double MaxKoncentraceDetritu { get; set; }	
 	public static double EfektivitaAbsorbce { get; set; }
+	public static double PomerPrevoduNaOrganickouHmotu { get; set; }	
+	
 
 	// --- NELINEÁRNÍ METABOLISMUS A SATURACE ---
 	public static double RychlostAbsorbce { get; set; } // RychlostAbsorbceZaklad 
@@ -112,7 +115,7 @@ public static class Nastaveni
 		LimitHmotnostiProDeleni = 60.0;
 		MinimalniEnergieProDeleni = 40.0;
 		CenaEnergieZaDeleni = 10.0;
-		SilaMutace = 0.08;
+		SilaMutace = 0.15;
 		PravdepodobnostMutace = 0.2;
 
 		// RŮST
@@ -148,7 +151,9 @@ public static class Nastaveni
 		// ORGANICKÁ HMOTA (DETRIT) A TOXICITA
 		HraniceToxicityDetritu = 80.0;
 		SilaToxicity = 0.05;
-		EfektivitaAbsorbce = 0.5;
+		MaxKoncentraceDetritu = 300;
+		// EfektivitaAbsorbce = 0.5;
+		PomerPrevoduNaOrganickouHmotu = 0.5;
 		
 		// NELINEÁRNÍ METABOLISMUS A SATURACE
 		RychlostAbsorbce = 4.0;
