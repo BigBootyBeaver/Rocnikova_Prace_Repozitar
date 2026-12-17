@@ -201,18 +201,50 @@ public partial class Organismus : GodotObject
 			Energie -= poskozeni;
 		}
 	}	
-	
+	/*
 	public void PohniSe(int noveX, int noveY, SimulationWorld world) // ZVÁŽIT MOŽNOST 2X RYCHLOST = 2X VĚTŠÍ ENERGETICKÝ VÝDAJ ZA STEJNOU VZDÁLENOST
 	{
 		// Pokusí se přesunout ve světě. Pokud je políčko obsazené, tak se nic nestane
 		if (world.PresunOrganismus(this, noveX, noveY))
 		{
 			// výdaj za to, že se pohyb skutečně povedl) 
-			double cenaZaPohyb = Nastaveni.ZakladniCenaPohybu + (Hmotnost * Nastaveni.CenaPohybuZaHmotnost);
+			double cenaZaPohyb = Nastaveni.ZakladniCenaPohybu + (Hmotnost * Nastaveni.OdporProstredi);
 			Energie -= cenaZaPohyb;
 		}
 	}
-	
+	*/
+	public void PohniSe(int noveX, int noveY, SimulationWorld world)
+	{
+		if (world.PresunOrganismus(this, noveX, noveY))
+		{
+			// Poloměr buňky: r cca m^(1/3)
+			double polomer = Math.Cbrt(Hmotnost);
+		
+			// Po vynásobení pravděpodobností pohybu v to dá celkem v^2 (treba když je v =0.2 tak se pohne v jedné pětině případů a v této jedné pětině, kdy se pohne, se cena za pohyb vynásobí v, tedy celkem v*v = v^2)
+	   	 	double odporVody = polomer * GenRychlostPohybu * Nastaveni.OdporProstredi;
+	   		double cenaZaPohyb = Nastaveni.ZakladniCenaPohybu + odporVody;
+		
+			Energie -= cenaZaPohyb;
+		}
+	}
+	/*
+	public void PohniSe(int noveX, int noveY, SimulationWorld world)
+	{
+		// plati pro vetší organismy
+		if (world.PresunOrganismus(this, noveX, noveY))
+		{
+			// Čelní průřez těla: S cca m^(2/3)
+			double celniPrurez = Math.Pow(Hmotnost, 2 / 3);
+		
+		
+			// Po vynásobení pravděpodobností pohybu v to dá celkem v^3
+			double odporVody = celniPrurez * Math.Pow(GenRychlostPohybu, 2) * Nastaveni.OdporProstredi;
+			double cenaZaPohyb = Nastaveni.ZakladniCenaPohybu + odporVody;
+		
+			Energie -= cenaZaPohyb;
+		}
+	}
+	*/
 	
 	//PŘEDĚLAT POHYB POMOCÍ GenNahodnostPohybu (gen ještě není přidaný)
 	public void ZkusSePohnout(SimulationWorld world) // Vypočítá pravděpodobnost uskutečnění pohybu v závislosti na GenRychlostPohybu a zavolá PohniSe()

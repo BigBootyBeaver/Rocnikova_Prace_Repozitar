@@ -130,7 +130,9 @@ public partial class UIPanel : CanvasLayer
 		PridejPosuvnik(seznamNastaveni, "Stínění fotosyntézou", 0.0, 3.0, 0.1, () => Nastaveni.SilaStineniFotosyntezou, v => Nastaveni.SilaStineniFotosyntezou = v);
 		PridejPosuvnik(seznamNastaveni, "Daň za fotosyntézu", 0.0, 1.0, 0.02, () => Nastaveni.DanZaFotosyntezu, v => Nastaveni.DanZaFotosyntezu = v);
 		PridejPosuvnik(seznamNastaveni, "Daň za absorbci", 0.0, 1.0, 0.02, () => Nastaveni.DanZaAbsorbci, v => Nastaveni.DanZaAbsorbci = v);
-		PridejPosuvnik(seznamNastaveni, "Daň za pohyb", 0.0, 1.0, 0.02, () => Nastaveni.DanZaPohybovyAparat, v => Nastaveni.DanZaPohybovyAparat = v);
+		PridejPosuvnik(seznamNastaveni, "Daň za pohybový aparát", 0.0, 1.0, 0.02, () => Nastaveni.DanZaPohybovyAparat, v => Nastaveni.DanZaPohybovyAparat = v);
+		PridejPosuvnik(seznamNastaveni, "Odpor Prostředí", 0.0, 20.0, 0.02, () => Nastaveni.OdporProstredi, v => Nastaveni.OdporProstredi = v);
+		PridejPosuvnik(seznamNastaveni, "Zíkladní Cena Pohybu", 0.0, 20.0, 0.02, () => Nastaveni.OdporProstredi, v => Nastaveni.OdporProstredi = v);
 		PridejPosuvnik(seznamNastaveni, "Daň za dlouhověkost", 0.0, 0.03, 0.001, () => Nastaveni.DanZaDlouhovekost, v => Nastaveni.DanZaDlouhovekost = v);
 
 		// --- SEKCE: EVOLUCE A DĚLENÍ ---

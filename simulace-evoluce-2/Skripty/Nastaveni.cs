@@ -25,7 +25,7 @@ public static class Nastaveni
 
 	// --- POHYB ---
 	public static double ZakladniCenaPohybu { get; set; }
-	public static double CenaPohybuZaHmotnost { get; set; }
+	public static double OdporProstredi { get; set; }
 
 	// --- ROZMNOŽOVÁNÍ A MUTACE ---
 	public static double LimitHmotnostiProDeleni { get; set; }
@@ -109,7 +109,7 @@ public static class Nastaveni
 
 		// POHYB
 		ZakladniCenaPohybu = 0.05;
-		CenaPohybuZaHmotnost = 0.04;
+		OdporProstredi = 0.04;
 
 		// ROZMNOŽOVÁNÍ A MUTACE
 		LimitHmotnostiProDeleni = 60.0;
@@ -156,7 +156,7 @@ public static class Nastaveni
 		PomerPrevoduNaOrganickouHmotu = 0.5;
 		
 		// NELINEÁRNÍ METABOLISMUS A SATURACE
-		RychlostAbsorbce = 4.0;
+		RychlostAbsorbce = 8.0;
 		RychlostFotosyntezy = 3.5; //MaxZiskFotosyntezy
 		SaturaceFotosyntezy = 1.0;
 		SaturaceAbsorbce = 1.0;
