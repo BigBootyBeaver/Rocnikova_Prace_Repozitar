@@ -202,6 +202,9 @@ public partial class SimulationWorld
 		if (x < 0 || x >= Width || y < 0 || y >= Height || mnozstvi <= 0) return;
 		
 		double novaKoncentrace = mnozstvi * Nastaveni.PomerPrevoduNaOrganickouHmotu;
+
+		detrit[x, y] = Math.Min(Nastaveni.MaxKoncentraceDetritu, detrit[x, y] + novaKoncentrace);
+		/*
 		if (novaKoncentrace <= Nastaveni.MaxKoncentraceDetritu) 
 		{
 			detrit[x, y] += novaKoncentrace;
@@ -209,7 +212,7 @@ public partial class SimulationWorld
 		else 
 		{
 			detrit[x, y] = Nastaveni.MaxKoncentraceDetritu;
-		}
+		}*/
 		
 	}
 

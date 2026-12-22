@@ -7,13 +7,13 @@ public partial class KameraOvladac2d : Camera2D
 	private float rychlostZoomu = 0.1f;
 	private float minZoom = 0.3f; 
 	private float maxZoom = 4.0f; 
-
+	private int stredSirky = Nastaveni.SirkaSveta * Nastaveni.VelikostPolicka / 2;
+	private int stredVysky = Nastaveni.VyskaSveta * Nastaveni.VelikostPolicka / 2;
 	private bool tahneMysi = false;
 
-	public override void _Ready() //MUSÍM TO UDĚLAT DYNAMICKÉ, TEĎ TO JE JEN JEDNA HODNOTA
+	public override void _Ready() 
 	{
-		// Na začátku kameru vycentrujeme na střed mřížky (50 políček * 14 px = 700 px -> střed je 350, 350) 
-		Position = new Vector2(350, 350);
+		Position = new Vector2(stredSirky, stredVysky);
 	}
 
 	public override void _UnhandledInput(InputEvent @event)

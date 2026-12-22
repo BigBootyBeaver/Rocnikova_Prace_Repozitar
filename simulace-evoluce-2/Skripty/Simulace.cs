@@ -334,7 +334,6 @@ public partial class Simulace
 		QueueRedraw();
 	}
 
-	// Metoda pro získání živých statistik do UI panelu
 	public string ZiskejStatistikyText()
 	{
 		if (seznamOrganismu.Count == 0)

@@ -92,8 +92,8 @@ public static class Nastaveni
 		// SVĚT A VYKRESLOVÁNÍ
 		IntervalKola = 0.01;
 		PocetKolNaVypsaniStavu = 100;
-		SirkaSveta = 100;
-		VyskaSveta = 100;
+		SirkaSveta = 200;
+		VyskaSveta = 150;
 		VelikostPolicka = 14;
 		GlobalniIntenzitaSvetla = 1.3;
 		ZakaleniVody = 1.0;
@@ -149,18 +149,18 @@ public static class Nastaveni
 		VychoziMaxVek = 120;
 
 		// ORGANICKÁ HMOTA (DETRIT) A TOXICITA
-		HraniceToxicityDetritu = 80.0;
+		HraniceToxicityDetritu = 300.0;
 		SilaToxicity = 0.05;
-		MaxKoncentraceDetritu = 300;
+		MaxKoncentraceDetritu = 400.0;
 		// EfektivitaAbsorbce = 0.5;
-		PomerPrevoduNaOrganickouHmotu = 0.5;
+		PomerPrevoduNaOrganickouHmotu = 0.8;
 		
 		// NELINEÁRNÍ METABOLISMUS A SATURACE
-		RychlostAbsorbce = 8.0;
+		RychlostAbsorbce = 8.5;
 		RychlostFotosyntezy = 3.5; //MaxZiskFotosyntezy
 		SaturaceFotosyntezy = 1.0;
-		SaturaceAbsorbce = 1.0;
-		SilaStineniAbsorbci = 1;
-		SilaStineniFotosyntezou = 1;
+		SaturaceAbsorbce = 0.5;
+		SilaStineniAbsorbci = 1.2;
+		SilaStineniFotosyntezou = 1.2;
 	}
 }

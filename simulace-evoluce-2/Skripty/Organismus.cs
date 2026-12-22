@@ -182,8 +182,17 @@ public partial class Organismus : GodotObject
 		double efektivitaTraveni = GenMiraAbsorbce / (GenMiraAbsorbce + Nastaveni.SaturaceAbsorbce);
 		double kapacitaTraveni = Nastaveni.RychlostAbsorbce * efektivitaTraveni * Math.Exp(-Nastaveni.SilaStineniFotosyntezou * GenMiraFotosyntezy); //* 2.0;--------------------------------------------------------------------------------------------------                                                                                           
 
-		double snedeno = world.OdeberDetrit(this.X, this.Y, kapacitaTraveni) + world.OdeberDetrit(this.X-1, this.Y-1, kapacitaTraveni) + world.OdeberDetrit(this.X+1, this.Y+1, kapacitaTraveni) + world.OdeberDetrit(this.X-1, this.Y+1, kapacitaTraveni) + world.OdeberDetrit(this.X+1, this.Y-1, kapacitaTraveni);
-
+		//double snedeno = world.OdeberDetrit(this.X, this.Y, kapacitaTraveni) + world.OdeberDetrit(this.X+1, this.Y, kapacitaTraveni) + world.OdeberDetrit(this.X-1, this.Y, kapacitaTraveni) + world.OdeberDetrit(this.X, this.Y+1, kapacitaTraveni) + world.OdeberDetrit(this.X, this.Y-1, kapacitaTraveni);
+		
+		double snedeno = 0.0;
+		for (int i = 0; i < 3; i++) 
+		{
+			for (int j = 0; j < 3; j++) 
+			{
+				snedeno += world.OdeberDetrit(this.X - 1 +j, this.Y-1 + i, kapacitaTraveni);
+			}
+		}
+		
 		if (snedeno > 0)
 		{
 			Energie += snedeno ; //* Nastaveni.EfektivitaAbsorbce;
@@ -234,7 +243,7 @@ public partial class Organismus : GodotObject
 		if (world.PresunOrganismus(this, noveX, noveY))
 		{
 			// Čelní průřez těla: S cca m^(2/3)
-			double celniPrurez = Math.Pow(Hmotnost, 2 / 3);
+			double celniPrurez = Math.Pow(Hmotnost, 2.0 / 3);
 		
 		
 			// Po vynásobení pravděpodobností pohybu v to dá celkem v^3

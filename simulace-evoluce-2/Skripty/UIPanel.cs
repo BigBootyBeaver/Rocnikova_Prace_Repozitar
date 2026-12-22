@@ -30,7 +30,7 @@ public partial class UIPanel : CanvasLayer
 	{
 		// Hlavní pozadí panelu napravo od oceánu (šířka oceánu je 1400 px) (na tohle bacha)
 		PanelContainer hlavniPanel = new PanelContainer();
-		hlavniPanel.Position = new Vector2(Nastaveni.SirkaSveta * Nastaveni.VelikostPolicka + 10, 10);
+		hlavniPanel.Position = new Vector2(10, 10); 
 		hlavniPanel.CustomMinimumSize = new Vector2(460, 980);
 		AddChild(hlavniPanel);
 
@@ -122,6 +122,7 @@ public partial class UIPanel : CanvasLayer
 
 		// --- SEKCE: METABOLISMUS A SATURACE ---
 		PridejNadpis(seznamNastaveni, "METABOLISMUS A SATURACE");
+		PridejPosuvnik(seznamNastaveni, "Základní metabolismus", 0.0, 5, 0.1, () => Nastaveni.ZakladniMetabolismus, v => Nastaveni.ZakladniMetabolismus = v);
 		PridejPosuvnik(seznamNastaveni, "Rychlost absorbce", 0.5, 10.0, 0.5, () => Nastaveni.RychlostAbsorbce, v => Nastaveni.RychlostAbsorbce = v);
 		PridejPosuvnik(seznamNastaveni, "Rychlost fotosyntézy", 1.0, 8.0, 0.1, () => Nastaveni.RychlostFotosyntezy, v => Nastaveni.RychlostFotosyntezy = v);
 		PridejPosuvnik(seznamNastaveni, "Saturace fotosyntézy (K)", 0.1, 3.0, 0.1, () => Nastaveni.SaturaceFotosyntezy, v => Nastaveni.SaturaceFotosyntezy = v);
@@ -131,8 +132,8 @@ public partial class UIPanel : CanvasLayer
 		PridejPosuvnik(seznamNastaveni, "Daň za fotosyntézu", 0.0, 1.0, 0.02, () => Nastaveni.DanZaFotosyntezu, v => Nastaveni.DanZaFotosyntezu = v);
 		PridejPosuvnik(seznamNastaveni, "Daň za absorbci", 0.0, 1.0, 0.02, () => Nastaveni.DanZaAbsorbci, v => Nastaveni.DanZaAbsorbci = v);
 		PridejPosuvnik(seznamNastaveni, "Daň za pohybový aparát", 0.0, 1.0, 0.02, () => Nastaveni.DanZaPohybovyAparat, v => Nastaveni.DanZaPohybovyAparat = v);
-		PridejPosuvnik(seznamNastaveni, "Odpor Prostředí", 0.0, 20.0, 0.02, () => Nastaveni.OdporProstredi, v => Nastaveni.OdporProstredi = v);
-		PridejPosuvnik(seznamNastaveni, "Zíkladní Cena Pohybu", 0.0, 20.0, 0.02, () => Nastaveni.OdporProstredi, v => Nastaveni.OdporProstredi = v);
+		PridejPosuvnik(seznamNastaveni, "Odpor Prostředí", 0.0, 10.0, 0.02, () => Nastaveni.OdporProstredi, v => Nastaveni.OdporProstredi = v);
+		PridejPosuvnik(seznamNastaveni, "Základní Cena Pohybu", 0.0, 10, 0.02, () => Nastaveni.OdporProstredi, v => Nastaveni.OdporProstredi = v);
 		PridejPosuvnik(seznamNastaveni, "Daň za dlouhověkost", 0.0, 0.03, 0.001, () => Nastaveni.DanZaDlouhovekost, v => Nastaveni.DanZaDlouhovekost = v);
 
 		// --- SEKCE: EVOLUCE A DĚLENÍ ---
