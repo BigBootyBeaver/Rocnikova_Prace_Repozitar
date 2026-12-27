@@ -1,6 +1,10 @@
 using Godot;
 using System;
 
+/// <summary>
+/// Část následujícího kódu byla vytvořena s pomocí gnerativní umělé inteligence. Zároveň byly přidány autorské úpravy. 
+/// Všechen kód vygenerovaný umělou inteligencí byl zkontrolován.
+/// </summary>
 public partial class KameraOvladac2d : Camera2D
 {
 	// nastavení citlivosti a limitů zoomu
@@ -20,6 +24,7 @@ public partial class KameraOvladac2d : Camera2D
 	{
 		// zoomování kolečkem
 		if (@event is InputEventMouseButton mouseButton)
+		
 		{
 			if (mouseButton.ButtonIndex == MouseButton.WheelUp && mouseButton.Pressed)
 			{
@@ -36,10 +41,10 @@ public partial class KameraOvladac2d : Camera2D
 			}
 		}
 
-		// posun kamer při pohybu myší
+		// posune kamer při pohybu myší
 		if (@event is InputEventMouseMotion mouseMotion && tahneMysi)
 		{
-			// Pohyb myši musíme vydělit aktuálním zoomem, aby mapa "neujížděla" jinou rychlostí než kurzor
+			// pohyb myši je vydělen aktuálním zoomem, aby se obraz nepohyboval různou rychlostí při posunování
 			Position -= mouseMotion.Relative / Zoom;
 		}
 	}
@@ -48,5 +53,6 @@ public partial class KameraOvladac2d : Camera2D
 	{
 		float novyZoom = Math.Clamp(Zoom.X * nasobitel, minZoom, maxZoom);
 		Zoom = new Vector2(novyZoom, novyZoom);
+		GetParent<Node2D>()?.QueueRedraw(); // <- tohle se zbavuje divnýho efektu při oddalování kamery
 	}
 }

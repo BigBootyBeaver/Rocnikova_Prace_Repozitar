@@ -25,53 +25,6 @@ public partial class SimulationWorld
 		detrit = new double[width, height];
 		AktualizujSvetlo();
 		
-		// naplní celou mřížku výchozí hodnotou světla
-		/*for (int x = 0; x < width; x++)
-		{
-			for (int y = 0; y < height; y++)
-			{
-				lightGrid[x, y] = globalLightIntensity;
-			}
-		}
-		*/
-		// pro klesající itenzitu světla (POZDĚJI ZVÁŽIT ÚPRAVU NA REALISTIČTĚJŠÍ EXPONENCIÁLNÍ POKLES)
-		/*for (int x = 0; x < width; x++) 
-		{
-			for (int y = 0; y < height; y++)
-			{
-				// hloubka jako číslo od 0 (hladina nahoře) do 1 (dno dole)
-				double hloubkaPomer = (double)y / Math.Max(1, (height - 1)); //Math.Max, aby se zamezilo případnému dělení nulou, dkyby byl svět hodně úzký
-				
-				// Světlo klesá se čtvercem hloubky (POZDĚJI ZVÁŽIT ÚPRAVU NA REALISTIČTĚJŠÍ EXPONENCIÁLNÍ POKLES)
-				//na hladině je 100 % světla, na úplném dně zbude jen 5% 
-				double faktorSvetla = Math.Max(0.05, 1.0 - Math.Pow(hloubkaPomer, 1.5));
-				
-				lightGrid[x, y] = globalLightIntensity * faktorSvetla;
-			}
-		}*/
-		
-		// Beer-Lambertův zákon: exponenciální pokles světla s hloubkou
-		//double zakaleniVody = Nastaveni.ZakaleniVody;; 
-
-		/*for (int x = 0; x < width; x++) 
-		{
-			for (int y = 0; y < height; y++)
-			{
-				// Hloubka jako číslo od 0.0 (hladina nahoře) do 1.0 (dno dole)
-				double hloubkaPomer = (double)y / Math.Max(1, (height - 1));
-				
-				// Exponenciální pokles podle Beer-Lambertova zákona
-				double faktorSvetla = Math.Exp(-zakaleniVody * hloubkaPomer);
-
-				// pojistka: v hluboké zóně pod 1.5 % spadne světlo na úplnou nulu
-				if (faktorSvetla < 0.015)
-				{
-					faktorSvetla = 0.0;
-				}
-				
-				lightGrid[x, y] = globalLightIntensity * faktorSvetla;
-			}
-		}*/
 	}
 	
 	public void AktualizujSvetlo()
@@ -158,12 +111,14 @@ public partial class SimulationWorld
 	}
 	
 
-	// (nahoru, dolů, doleva, doprava).
+	/// <summary>
+	/// Zde mi umělá inteligence taky poradila (způsob, kterým jsem to chtěl udělat byl o dost složitější, bolestnější a ošklivější než použití vektorů)
+	/// Všechen kód vygenerovaný umělou inteligencí byl zkontrolován.
+	/// </summary>
 	public List<Vector2I> GetVolnaSousedniPolicka(int x, int y)
 	{
 		List<Vector2I> volnaPolicka = new List<Vector2I>();
 
-		// definujeme 4 základní směry (posuny o 1 políčko)
 		Vector2I[] smery = new Vector2I[]
 		{
 			new Vector2I(0, -1), // nahoru
@@ -177,7 +132,6 @@ public partial class SimulationWorld
 			int sousedX = x + smer.X;
 			int sousedY = y + smer.Y;
 
-			// Zkontrolujeme, jestli je políčko uvnitř mapy a zároveň prázdné
 			if (JePolickoVolne(sousedX, sousedY))
 			{
 				volnaPolicka.Add(new Vector2I(sousedX, sousedY));
@@ -204,16 +158,6 @@ public partial class SimulationWorld
 		double novaKoncentrace = mnozstvi * Nastaveni.PomerPrevoduNaOrganickouHmotu;
 
 		detrit[x, y] = Math.Min(Nastaveni.MaxKoncentraceDetritu, detrit[x, y] + novaKoncentrace);
-		/*
-		if (novaKoncentrace <= Nastaveni.MaxKoncentraceDetritu) 
-		{
-			detrit[x, y] += novaKoncentrace;
-		}
-		else 
-		{
-			detrit[x, y] = Nastaveni.MaxKoncentraceDetritu;
-		}*/
-		
 	}
 
 	

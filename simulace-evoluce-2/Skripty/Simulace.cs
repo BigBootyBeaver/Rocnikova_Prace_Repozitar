@@ -10,9 +10,24 @@ public partial class Simulace : Node2D
 	private double casovacKola = 0.0;
 	// private bool simulaceBezi = true; // true = Na začátku se rovnou spustí. false = na začatku zastavený
 	private int cisloKola = 0;
-	
-	
 	private List<Organismus> seznamOrganismu = new List<Organismus>();
+	
+	
+	
+	
+	public enum RezimyZobrazeni
+	{
+	Vychozi = 0,
+	Rychlost = 1,
+	Fotosynteza = 2,
+	DeliciPomer = 3,
+	Absorbce = 4,
+	MaxVek = 5,
+	Hmotnost = 6,
+	Energie = 7
+	}
+	
+	
 	
 	
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -40,10 +55,8 @@ public partial class Simulace : Node2D
 		{
 			Organismus org = seznamOrganismu[i];
 
-			// Organismus odehraje své kolo
 			org.ZijJednoKolo(world);
 
-			// 2. Kontrola smrti nebo rozmnožení
 			if (org.JeMrtvy)
 			{
 				world.PridejDetrit(org.X, org.Y, org.Hmotnost);
@@ -83,7 +96,7 @@ public partial class Simulace : Node2D
 	}
 
 	
-	
+	//mačkání mezerníku simulaci spouští a pozastavuje
 	public override void _UnhandledKeyInput(InputEvent @event)
 	{
 		if (@event is InputEventKey keyEvent && !keyEvent.Echo)
@@ -103,15 +116,12 @@ public partial class Simulace : Node2D
 					ProvedKoloSimulace();
 				}
 			}
-
-			// Kdykoli se zmáčkne nebo pustí klávesa (např. 1, 2, 3, 4 atd. (jsou to čísla nahoře, ne na numerické klávesnici) překreslí se obraz
 			QueueRedraw();
 		}
 	}
-	
-	
+		
 	// 1968 Invaze vojsk Varšavské smlouvy
-	// Převede hodnotu z rozsahu [min, max] na číslo mezi 0.0 (minimum) a 1.0 (maximum).
+	// Převede hodnotu z rozsahu [min, max] na číslo mezi 0.0  a 1.0
 	private float Normalizuj(double hodnota, double min, double max) 
 	{
 		if (max <= min) return 0.0f;
@@ -119,128 +129,151 @@ public partial class Simulace : Node2D
 		return Mathf.Clamp(pomer, 0.0f, 1.0f);
 	}
 
+
+	
 	private Color ZiskejBarvuOrganismu(Organismus org)
 	{
-		// KLÁVESA 1: RYCHLOST POHYBU (žlutá)
-		if (Input.IsKeyPressed(Key.Key1))
+		if (AktualniRezim == RezimyZobrazeni.Rychlost)
 		{
 			float jas = Normalizuj(org.GenRychlostPohybu, Nastaveni.MinRychlostPohybu, Nastaveni.MaxRychlostPohybu);
 			return Color.FromHsv(0.14f, 0.9f, jas);
 		}
-		// KLÁVESA 2: FOTOSYNTÉZA (zelená)
-		if (Input.IsKeyPressed(Key.Key2))
+		else if (AktualniRezim == RezimyZobrazeni.Fotosynteza)
 		{
 			float jas = Normalizuj(org.GenMiraFotosyntezy, Nastaveni.MinFotosynteza, Nastaveni.MaxFotosynteza);
 			return Color.FromHsv(0.33f, 0.9f, jas);
 		}
-		// KLÁVESA 3: DĚLÍCÍ POMĚR (tyrkysová)
-		if (Input.IsKeyPressed(Key.Key3))
+		else if (AktualniRezim == RezimyZobrazeni.DeliciPomer)
 		{
 			float jas = Normalizuj(org.GenDeliciPomer, Nastaveni.MinDeliciPomer, Nastaveni.MaxDeliciPomer);
 			return Color.FromHsv(0.52f, 0.9f, jas);
 		}
-		// KLÁVESA 4: ABSORBCE (červená)
-		if (Input.IsKeyPressed(Key.Key4))
+		else if (AktualniRezim == RezimyZobrazeni.Absorbce)
 		{
 			float jas = Normalizuj(org.GenMiraAbsorbce, Nastaveni.MinAbsorbce, Nastaveni.MaxAbsorbce);
 			return Color.FromHsv(0.0f, 0.9f, jas);
 		}
-		// KLÁVESA 5: MAXIMÁLNÍ VĚK (fialová)
-		if (Input.IsKeyPressed(Key.Key5))
+		else if (AktualniRezim == RezimyZobrazeni.MaxVek)
 		{
 			float jas = Normalizuj(org.GenMaxVek, Nastaveni.MinMaxVek, Nastaveni.MaxMaxVek);
 			return Color.FromHsv(0.72f, 0.9f, jas);
 		}
+		else if (AktualniRezim == RezimyZobrazeni.Hmotnost)
+		{
+			float jas = Normalizuj(org.Hmotnost, 0.0, Nastaveni.MaxHmotnost);
+			return Color.FromHsv(0.9f, 0.9f, jas);
+		}
+		else if (AktualniRezim == RezimyZobrazeni.Energie)
+		{
+			float jas = Normalizuj(org.Energie, 0.0, Nastaveni.MaxEnergie);
+			return Color.FromHsv(0.7f, 0.9f, jas);
+		}
 
-		// VÝCHOZÍ VZHLED
 		return Colors.LimeGreen;
 	}
 	
-	
+	/// <summary>
+	/// S tímto kódem mi pomohla umělá inteligence. Hlavně z toho důvodu, že jsem nebyl obeznámen se syntaxí týkající se barev a vykreslování.
+	/// Všechen kód vygenerovaný umělou inteligencí byl zkontrolován.
+	/// </summary>
 	public override void _Draw()
 	{
 		if (world == null) return;
 
-		// 1. VRSTVA: Vykreslení vody a slábnoucího světla
-		for (int x = 0; x < Nastaveni.SirkaSveta; x++)
+		// 1. VRSTVA: Vykreslení vody a světla
+		if (ZobrazitSvetlo)
 		{
-			for (int y = 0; y < Nastaveni.VyskaSveta; y++)
+			for (int x = 0; x < Nastaveni.SirkaSveta; x++)
 			{
-				float svetlo = (float)world.GetLightIntensity(x, y);
-				
-				Color barvaVody = Color.FromHsv(0.56f, 0.75f, 0.15f + (0.70f * svetlo));
-				
-				Rect2 policko = new Rect2(x * Nastaveni.VelikostPolicka, y * Nastaveni.VelikostPolicka, Nastaveni.VelikostPolicka, Nastaveni.VelikostPolicka);
-				DrawRect(policko, barvaVody, true);
-			}
-		}
-		// 2. VRSTVA: Organická hmota (detrit) na políčkách
-		for (int x = 0; x < Nastaveni.SirkaSveta; x++)
-		{
-			for (int y = 0; y < Nastaveni.VyskaSveta; y++)
-			{
-				double mnozstvi = world.GetDetrit(x, y);
-				if (mnozstvi > 1.0)
+				for (int y = 0; y < Nastaveni.VyskaSveta; y++)
 				{
-					Rect2 obdelnik = new Rect2(
-						x * Nastaveni.VelikostPolicka,
-						y * Nastaveni.VelikostPolicka,
-						Nastaveni.VelikostPolicka,
-						Nastaveni.VelikostPolicka
-					);
-
-					// Čím víc detritu, tím méně průhledná hnědá (při překročení toxicity přechází do varovné oranžovo-červené)
-					float pruhlednost = Mathf.Clamp((float)(mnozstvi / 150.0), 0.05f, 0.65f);
-					Color barvaDetritu = mnozstvi > Nastaveni.HraniceToxicityDetritu 
-						? new Color(0.8f, 0.2f, 0.1f, pruhlednost)  // Toxická zóna
-						: new Color(0.55f, 0.4f, 0.2f, pruhlednost); // Běžný organický odpad
-
-					DrawRect(obdelnik, barvaDetritu, true);
+					float svetlo = (float)world.GetLightIntensity(x, y);
+					Color barvaVody = Color.FromHsv(0.56f, 0.75f, 0.15f + (0.70f * svetlo));
+					Rect2 policko = new Rect2(x * Nastaveni.VelikostPolicka, y * Nastaveni.VelikostPolicka, Nastaveni.VelikostPolicka, Nastaveni.VelikostPolicka);
+					DrawRect(policko, barvaVody, true);
 				}
 			}
 		}
+		else
+		{
+			Rect2 celySvet = new Rect2(0, 0, Nastaveni.SirkaSveta * Nastaveni.VelikostPolicka, Nastaveni.VyskaSveta * Nastaveni.VelikostPolicka);
+			DrawRect(celySvet, new Color(0.08f, 0.09f, 0.12f), true);
+		}
+	   //2. vrstva: detrit
+		if (ZobrazitDetrit)
+		{
+			for (int x = 0; x < Nastaveni.SirkaSveta; x++)
+			{
+				for (int y = 0; y < Nastaveni.VyskaSveta; y++)
+				{
+					double mnozstvi = world.GetDetrit(x, y);
+					if (mnozstvi > 1.0)
+					{
+						Rect2 obdelnik = new Rect2(
+							x * Nastaveni.VelikostPolicka,
+							y * Nastaveni.VelikostPolicka,
+							Nastaveni.VelikostPolicka,
+							Nastaveni.VelikostPolicka
+						);
+
+						float pruhlednost = Mathf.Clamp((float)(mnozstvi / 150.0), 0.05f, 0.65f);
+						Color barvaDetritu = mnozstvi > Nastaveni.HraniceToxicityDetritu 
+							? new Color(0.8f, 0.2f, 0.1f, pruhlednost)
+							: new Color(0.55f, 0.4f, 0.2f, pruhlednost);
+
+						DrawRect(obdelnik, barvaDetritu, true);
+					}
+				}
+			}
+		}
+		
 		// 3. VRSTVA: čáry mřížky (ALE DĚLÁ TO TROCHU BORDEL PŘI ODDÁLENÍ, NĚCO S TÍM UDĚLAT)
-		Color barvaCary = new Color(1f, 1f, 1f, 0.08f); // formát RGB - bílá. čtvrtý číslo nastavuje 8% viditelnost
-		for (int x = 0; x <= Nastaveni.SirkaSveta; x++)
+		float aktualniZoom1 = GetViewport().GetCanvasTransform().Scale.X;
+		if (Nastaveni.VelikostPolicka * aktualniZoom1 >= 10.0f) // Pokud má políčko na monitoru aspoň 10 pixelů, mřížku to vykreslí
 		{
-			DrawLine(new Vector2(x * Nastaveni.VelikostPolicka, 0), new Vector2(x * Nastaveni.VelikostPolicka, Nastaveni.VyskaSveta * Nastaveni.VelikostPolicka), barvaCary, 1.0f);
-		}
-		for (int y = 0; y <= Nastaveni.VyskaSveta; y++)
-		{
-			DrawLine(new Vector2(0, y * Nastaveni.VelikostPolicka), new Vector2(Nastaveni.SirkaSveta * Nastaveni.VelikostPolicka, y * Nastaveni.VelikostPolicka), barvaCary, 1.0f);
-		}
+			Color barvaCary = new Color(1f, 1f, 1f, 0.08f);
+			float sirkaPx = Nastaveni.SirkaSveta * Nastaveni.VelikostPolicka;
+			float vyskaPx = Nastaveni.VyskaSveta * Nastaveni.VelikostPolicka;
 
+			for (int x = 0; x <= Nastaveni.SirkaSveta; x++)
+			{
+				float posX = x * Nastaveni.VelikostPolicka;
+				DrawLine(new Vector2(posX, 0), new Vector2(posX, vyskaPx), barvaCary, -1.0f);
+			}
+			for (int y = 0; y <= Nastaveni.VyskaSveta; y++)
+			{
+				float posY = y * Nastaveni.VelikostPolicka;
+				DrawLine(new Vector2(0, posY), new Vector2(sirkaPx, posY), barvaCary, -1.0f);
+			}
+		}
 		// 4. VRSTVA: živé organismy navrch
-		foreach (Organismus org in seznamOrganismu)
+		if (ZobrazitOrganismy)
 		{
-			Rect2 obdelnikBunky = new Rect2(
-				org.X * Nastaveni.VelikostPolicka + 1,
-				org.Y * Nastaveni.VelikostPolicka + 1,
-				Nastaveni.VelikostPolicka - 2,
-				Nastaveni.VelikostPolicka - 2
-			);
+			float aktualniZoom2 = GetViewport().GetCanvasTransform().Scale.X;
+			float okraj = 0.0f;
+			if (Nastaveni.VelikostPolicka * aktualniZoom2 >= 8.0f)
+			{
+				okraj = 1.0f;
+			}
+			foreach (Organismus org in seznamOrganismu)
+			{
+				Rect2 obdelnikBunky = new Rect2(
+					org.X * Nastaveni.VelikostPolicka + okraj,
+					org.Y * Nastaveni.VelikostPolicka + okraj,
+					Nastaveni.VelikostPolicka - (2.0f * okraj),
+					Nastaveni.VelikostPolicka - (2.0f * okraj)
+				);
 
-			Color barvaOrganismu = ZiskejBarvuOrganismu(org);
-			DrawRect(obdelnikBunky, barvaOrganismu, true);
+				Color barvaOrganismu = ZiskejBarvuOrganismu(org);
+				DrawRect(obdelnikBunky, barvaOrganismu, true);
+			}
 		}
+		
 	}
 	
 	private void VypisStav()
 	{
 		GD.Print($"=== AKTUÁLNÍ STAV ===");
-	
-		// vypíše detaily pro každý organizmus 
-		/*for (int i = 0; i < seznamOrganismu.Count; i++)
-		{
-			Organismus org = seznamOrganismu[i];
-			
-			GD.Print($"Organismus #{i} na pozici [{org.X}, {org.Y}]:");
-			GD.Print($"  -> Energie: {org.Energie:F1} | Spotřeba metabolismu: {org.MiraMetabolismu:F2} | Hmotnost: {org.Hmotnost:F1} ");
-			GD.Print($"  -> Věk: {org.Vek}/{org.GenMaxVek}");
-			GD.Print($"  -> GenRychlostPohybu: {org.GenRychlostPohybu}");
-		}
-		
-		GD.Print("--------------------------------------------------"); */
 		
 		if (seznamOrganismu.Count == 0)
 		{
@@ -301,7 +334,7 @@ public partial class Simulace
 		JePauza = !JePauza;
 	}
 	
-	public int AktualniPohled { get; set; } = 1; // 1 = výchozí, 2 = foto, 3 = pohyb, 4 = absorbce, 5 = věk
+	public int AktualniPohled { get; set; } = 1; 
 
 
 	// Metoda pro úplný restart světa s aktuálními hodnotami v Nastaveni
@@ -312,14 +345,32 @@ public partial class Simulace
 		seznamOrganismu.Clear();
 
 		world = new SimulationWorld(Nastaveni.SirkaSveta, Nastaveni.VyskaSveta, Nastaveni.GlobalniIntenzitaSvetla);
-
-		for (int i = 0; i < 4; i++) 
+		// je to rozdělené do dvou for cyklů kvůli experimentům, které jsem dělal (konkrétně experiment s vývinem genu dělícího poměru
+		for (int i = 0; i < 100; i++) 
 		{
 			Organismus org = new Organismus();
-			org.X = 1 + i * 20;
+			org.X = 0 + i;
 			org.Y = 0;
 			org.Energie = Nastaveni.VychoziEnergie;
 			org.Hmotnost = Nastaveni.VychoziHmotnost;
+			org.GenRychlostPohybu = 0.1;
+			org.GenDeliciPomer = 0.3;
+			org.Vek = 0;
+
+			if (world.PridejOrganismus(org))
+			{
+				seznamOrganismu.Add(org);
+			}
+		}
+		for (int i = 0; i < 100; i++) 
+		{
+			Organismus org = new Organismus();
+			org.X = 100 + i;
+			org.Y = 0;
+			org.Energie = Nastaveni.VychoziEnergie;
+			org.Hmotnost = Nastaveni.VychoziHmotnost;
+			org.GenRychlostPohybu = 0.1;
+			org.GenDeliciPomer = 0.3;
 			org.Vek = 0;
 
 			if (world.PridejOrganismus(org))
@@ -355,4 +406,73 @@ public partial class Simulace
 			   $"Prům. Pohyb: {(sumPohyb / pocet):F2}  |  Dělení: {(sumDeleni / pocet):F2}  |  MaxVěk: {(sumVek / pocet):F0}";
 	}
 	
+}
+
+
+
+public partial class Simulace 
+{
+	// --- NASTAVENÍ VIZUALIZACE ---
+	public RezimyZobrazeni AktualniRezim { get; private set; } = RezimyZobrazeni.Vychozi;
+	public bool ZobrazitSvetlo { get; set; } = true;
+	public bool ZobrazitDetrit { get; set; } = true;
+	public bool ZobrazitOrganismy { get; set; } = true;
+
+	// Událost, která informuje UIPanel, že se změnil režim (např. klávesnicí)
+	public event Action<RezimyZobrazeni> ZmenaRezimuZobrazeni;
+
+	public void NastavRezimZobrazeni(RezimyZobrazeni novyRezim)
+	{
+		// Pokud uživatel klikne/stiskne už aktivní režim znovu, vrátí se do Výchozího
+		if (AktualniRezim == novyRezim)
+			AktualniRezim = RezimyZobrazeni.Vychozi;
+		else
+			AktualniRezim = novyRezim;
+
+		ZmenaRezimuZobrazeni?.Invoke(AktualniRezim);
+		QueueRedraw();
+	}
+ 
+	
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		if (@event is InputEventKey keyEvent && keyEvent.Pressed && !keyEvent.Echo)
+		{
+			if (keyEvent.Keycode == Key.Key1)
+			{
+				NastavRezimZobrazeni(RezimyZobrazeni.Rychlost);
+				GetViewport().SetInputAsHandled();
+			}
+			else if (keyEvent.Keycode == Key.Key2)
+			{
+				NastavRezimZobrazeni(RezimyZobrazeni.Fotosynteza);
+				GetViewport().SetInputAsHandled();
+			}
+			else if (keyEvent.Keycode == Key.Key3)
+			{
+				NastavRezimZobrazeni(RezimyZobrazeni.DeliciPomer);
+				GetViewport().SetInputAsHandled();
+			}
+			else if (keyEvent.Keycode == Key.Key4)
+			{
+				NastavRezimZobrazeni(RezimyZobrazeni.Absorbce);
+				GetViewport().SetInputAsHandled();
+			}
+			else if (keyEvent.Keycode == Key.Key5)
+			{
+				NastavRezimZobrazeni(RezimyZobrazeni.MaxVek);
+				GetViewport().SetInputAsHandled();
+			}
+			else if (keyEvent.Keycode == Key.Key6)
+			{
+				NastavRezimZobrazeni(RezimyZobrazeni.Hmotnost);
+				GetViewport().SetInputAsHandled();
+			}
+			else if (keyEvent.Keycode == Key.Key7)
+			{
+				NastavRezimZobrazeni(RezimyZobrazeni.Energie);
+				GetViewport().SetInputAsHandled();
+			}
+		}
+	}
 }

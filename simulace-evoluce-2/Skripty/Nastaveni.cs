@@ -2,7 +2,6 @@ using Godot;
 using System;
 
 
-// V budoucnu přidat grafické rozhraní na možnost si s tím hrát během simulace)
 public static class Nastaveni
 {
 	// --- SVĚT A VYKRESLOVÁNÍ ---
@@ -37,6 +36,8 @@ public static class Nastaveni
 	// --- RŮST ---
 	public static double HraniceEnergieProRust { get; set; }
 	public static double MaxEnergieNaRustZaKolo { get; set; }
+	public static double MaxEnergie { get; set; }
+	public static double MaxHmotnost { get; set; }
 
 	// --- LIMITY GENŮ (Min a Max hodnoty) ---
 	public static double MinFotosynteza { get; set; }
@@ -86,18 +87,18 @@ public static class Nastaveni
 		ResetNaVychozi();
 	}
 
-	// BACHA moc nesahat (jsou tu uložené výchozí parametry, prři nichž simulace jakž takž funguje)
+	// BACHA moc nesahat 
 	public static void ResetNaVychozi()
 	{
 		// SVĚT A VYKRESLOVÁNÍ
 		IntervalKola = 0.01;
-		PocetKolNaVypsaniStavu = 100;
+		PocetKolNaVypsaniStavu = 200;
 		SirkaSveta = 200;
 		VyskaSveta = 150;
 		VelikostPolicka = 14;
-		GlobalniIntenzitaSvetla = 1.3;
+		GlobalniIntenzitaSvetla = 1.5;
 		ZakaleniVody = 1.0;
-		SnizeniDetrituVCase = 0.001;
+		SnizeniDetrituVCase = 0.0;
 
 		// METABOLISMUS
 		ZakladniMetabolismus = 0.05;
@@ -105,11 +106,11 @@ public static class Nastaveni
 		DanZaAbsorbci = 0.2;
 		DanZaPohybovyAparat = 0.15;
 		DanZaHmotnost = 0.01;
-		DanZaDlouhovekost = 0.007;
+		DanZaDlouhovekost = 0.006;
 
 		// POHYB
-		ZakladniCenaPohybu = 0.05;
-		OdporProstredi = 0.04;
+		ZakladniCenaPohybu = 0.1;
+		OdporProstredi = 1.0;
 
 		// ROZMNOŽOVÁNÍ A MUTACE
 		LimitHmotnostiProDeleni = 60.0;
@@ -121,13 +122,15 @@ public static class Nastaveni
 		// RŮST
 		HraniceEnergieProRust = 40.0;
 		MaxEnergieNaRustZaKolo = 5.0;
-
+		MaxEnergie = 300.0;
+		MaxHmotnost = 100.0;
+		
 		// LIMITY GENŮ
 		MinFotosynteza = 0.0;
-		MaxFotosynteza = 2.0;
+		MaxFotosynteza = 3.0;
 
 		MinAbsorbce = 0.0;
-		MaxAbsorbce = 1.0;
+		MaxAbsorbce = 3.0;
 
 		MinRychlostPohybu = 0.0;
 		MaxRychlostPohybu = 1.0;
@@ -142,25 +145,25 @@ public static class Nastaveni
 		VychoziEnergie = 60.0;
 		VychoziHmotnost = 50.0;
 
-		VychoziFotosynteza = 1.8;
+		VychoziFotosynteza = 1.4; 
 		VychoziAbsorbce = 0.1;
 		VychoziRychlostPohybu = 0.0;
 		VychoziDeliciPomer = 0.3;
-		VychoziMaxVek = 120;
+		VychoziMaxVek = 140;
 
 		// ORGANICKÁ HMOTA (DETRIT) A TOXICITA
 		HraniceToxicityDetritu = 300.0;
-		SilaToxicity = 0.05;
+		SilaToxicity = 0.3;
 		MaxKoncentraceDetritu = 400.0;
 		// EfektivitaAbsorbce = 0.5;
 		PomerPrevoduNaOrganickouHmotu = 0.8;
 		
 		// NELINEÁRNÍ METABOLISMUS A SATURACE
-		RychlostAbsorbce = 8.5;
-		RychlostFotosyntezy = 3.5; //MaxZiskFotosyntezy
+		RychlostAbsorbce = 5.0;
+		RychlostFotosyntezy = 5.0; 
 		SaturaceFotosyntezy = 1.0;
-		SaturaceAbsorbce = 0.5;
-		SilaStineniAbsorbci = 1.2;
-		SilaStineniFotosyntezou = 1.2;
+		SaturaceAbsorbce = 1.0;
+		SilaStineniAbsorbci = 1.6;
+		SilaStineniFotosyntezou = 1.6;
 	}
 }

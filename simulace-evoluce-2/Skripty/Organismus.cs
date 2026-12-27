@@ -4,15 +4,16 @@ using System.Collections.Generic;
 
 public partial class Organismus : GodotObject
 {
-	// --- Pozice na mřížce ---
+	// Pozice organismu na mřížce
 	public int X { get; set; }
 	public int Y { get; set; }
 	private static Random rng = new Random(); // pro pohyb a mutace
 	
 	
-	// --- Aktuální stav (mění se každé kolo) ---
+	// Aktuální stav
 	private double _energie;
-	public double Energie // Peníze v hotovosti (ATP)
+	private double _hmotnost;
+	public double Energie 
 	{ 
 		get 
 		{
@@ -24,13 +25,40 @@ public partial class Organismus : GodotObject
 			{
 				_energie = 0.0;
 			}
+			else if (value > Nastaveni.MaxEnergie)
+			{
+				_energie = Nastaveni.MaxEnergie;
+			}
 			else
 			{
 				_energie = value;
 			}
 		}
 	}
-	public double Hmotnost { get; set; } // Velikost těla. Když dosáhne limitu, organismus se rozdělí (teda pokud na to má také dostatek energie)
+	public double Hmotnost 
+	{ 
+		get 
+		{
+			return _hmotnost;
+		}
+		set 
+		{
+			if (value < 0.0)
+			{
+				_hmotnost = 0.0;
+			}
+			else if (value > Nastaveni.MaxHmotnost)
+			{
+				_hmotnost = Nastaveni.MaxHmotnost;
+			}
+			else
+			{
+				_hmotnost = value;
+			}
+			
+		}
+		
+	} // Velikost těla. Když dosáhne limitu, organismus se rozdělí (teda pokud na to má také dostatek energie)
 	public int Vek { get; set; } 
 	public bool JeMrtvy
 	{
@@ -90,20 +118,18 @@ public partial class Organismus : GodotObject
 	{ 
 		get 
 		{
-			// 1. Fixní základní cena za to, že buňka vůbec žije
+			// energetické daně
 			double zaklad = Nastaveni.ZakladniMetabolismus; 
 			
-			// double danZaFotosyntezu = Math.Pow(GenMiraFotosyntezy, 2) * Nastaveni.DanZaFotosyntezu;  //Daň za fotosyntézu (čím výkonnější chloroplasty, tím dražší údržba)
 			double danZaFotosyntezu = GenMiraFotosyntezy * Nastaveni.DanZaFotosyntezu;
-			//
-			//double danZaAbsorbci = Math.Pow(GenMiraAbsorbce, 2) * Nastaveni.DanZaAbsorbci;  // Daň za dravost (udržování receptorů, enzymů, zbraní)
+			
 			double danZaAbsorbci = GenMiraAbsorbce * Nastaveni.DanZaAbsorbci;
-			//
-			double danZaPohybovyAparat = GenRychlostPohybu * Nastaveni.DanZaPohybovyAparat;   //  Daň za POHYBOVÝ APARÁT
-			// 
-			double danZaHmotnost = Hmotnost * Nastaveni.DanZaHmotnost; // Daň za velikost (větší tělo spotřebuje víc energie na údržbu)
-			// 
-			double danZaDlouhovekost = GenMaxVek * Nastaveni.DanZaDlouhovekost; //  Daň za dlouhověkost (organismus musí vydávat energii ne vnitřní opravy, aby zpomalil stárnutí)
+			
+			double danZaPohybovyAparat = GenRychlostPohybu * Nastaveni.DanZaPohybovyAparat;   
+			
+			double danZaHmotnost = Hmotnost * Nastaveni.DanZaHmotnost; 
+			
+			double danZaDlouhovekost = GenMaxVek * Nastaveni.DanZaDlouhovekost; 
 
 			return zaklad + danZaFotosyntezu + danZaAbsorbci + danZaPohybovyAparat + danZaHmotnost + danZaDlouhovekost;  
 		}
@@ -137,20 +163,12 @@ public partial class Organismus : GodotObject
 		Rost();
 	}
 	
-	/*public void Fotosyntetizuj(double intenzitaSvetla)
-	{
-		
-		double ziskanaEnergie = intenzitaSvetla * GenMiraFotosyntezy;
-		Energie += ziskanaEnergie;
-		// GD.Print($"Zisk fotosyntezy: {ziskanaEnergie}");
-	}
-	*/
 	
 	public void Fotosyntetizuj(double intenzitaSvetla)
 	{
 		if (GenMiraFotosyntezy <= 0.0 || intenzitaSvetla <= 0.0) return;
 
-		// Michaelis-Mentenova saturace (klesající zisk při vysokém genu)    vzoreček: Ef = Gmax * G/(G+K)
+		// Michaelis-Mentenova saturace (klesající zisk při vysokém genu)    vzoreček: Ef = Gmax * G/(G+K)  Podobně to je i u metody pro absorpci detritu
 		double efektivitaChloroplastu = GenMiraFotosyntezy / (GenMiraFotosyntezy + Nastaveni.SaturaceFotosyntezy);
 
 		// trejd-off: silná membrána a enzymy pro absorpci stíní chloroplastům
@@ -160,19 +178,6 @@ public partial class Organismus : GodotObject
 		Energie += ziskanaEnergie;
 	}
 	
-	/*public void AbsorbujDetrit(SimulationWorld world)
-	{
-		if (GenMiraAbsorbce <= 0.0) return;
-
-		double kapacitaTraveni = GenMiraAbsorbce * Nastaveni.RychlostAbsorbceZaklad;
-		double snedeno = world.OdeberDetrit(this.X, this.Y, kapacitaTraveni);
-
-		if (snedeno > 0)
-		{
-			Energie += snedeno * Nastaveni.EfektivitaAbsorbce;
-		}
-	}
-	*/
 	
 	public void AbsorbujDetrit(SimulationWorld world)
 	{
@@ -180,9 +185,7 @@ public partial class Organismus : GodotObject
 
 		// Saturační křivka pro rychlost vstřebávání odpadu
 		double efektivitaTraveni = GenMiraAbsorbce / (GenMiraAbsorbce + Nastaveni.SaturaceAbsorbce);
-		double kapacitaTraveni = Nastaveni.RychlostAbsorbce * efektivitaTraveni * Math.Exp(-Nastaveni.SilaStineniFotosyntezou * GenMiraFotosyntezy); //* 2.0;--------------------------------------------------------------------------------------------------                                                                                           
-
-		//double snedeno = world.OdeberDetrit(this.X, this.Y, kapacitaTraveni) + world.OdeberDetrit(this.X+1, this.Y, kapacitaTraveni) + world.OdeberDetrit(this.X-1, this.Y, kapacitaTraveni) + world.OdeberDetrit(this.X, this.Y+1, kapacitaTraveni) + world.OdeberDetrit(this.X, this.Y-1, kapacitaTraveni);
+		double kapacitaTraveni = Nastaveni.RychlostAbsorbce * efektivitaTraveni * Math.Exp(-Nastaveni.SilaStineniFotosyntezou * GenMiraFotosyntezy); //* 2.0;------------------------------------------------------------------------
 		
 		double snedeno = 0.0;
 		for (int i = 0; i < 3; i++) 
@@ -195,7 +198,7 @@ public partial class Organismus : GodotObject
 		
 		if (snedeno > 0)
 		{
-			Energie += snedeno ; //* Nastaveni.EfektivitaAbsorbce;
+			Energie += snedeno ; 
 		}
 	}
 	
@@ -210,18 +213,7 @@ public partial class Organismus : GodotObject
 			Energie -= poskozeni;
 		}
 	}	
-	/*
-	public void PohniSe(int noveX, int noveY, SimulationWorld world) // ZVÁŽIT MOŽNOST 2X RYCHLOST = 2X VĚTŠÍ ENERGETICKÝ VÝDAJ ZA STEJNOU VZDÁLENOST
-	{
-		// Pokusí se přesunout ve světě. Pokud je políčko obsazené, tak se nic nestane
-		if (world.PresunOrganismus(this, noveX, noveY))
-		{
-			// výdaj za to, že se pohyb skutečně povedl) 
-			double cenaZaPohyb = Nastaveni.ZakladniCenaPohybu + (Hmotnost * Nastaveni.OdporProstredi);
-			Energie -= cenaZaPohyb;
-		}
-	}
-	*/
+	
 	public void PohniSe(int noveX, int noveY, SimulationWorld world)
 	{
 		if (world.PresunOrganismus(this, noveX, noveY))
@@ -236,52 +228,34 @@ public partial class Organismus : GodotObject
 			Energie -= cenaZaPohyb;
 		}
 	}
-	/*
-	public void PohniSe(int noveX, int noveY, SimulationWorld world)
-	{
-		// plati pro vetší organismy
-		if (world.PresunOrganismus(this, noveX, noveY))
-		{
-			// Čelní průřez těla: S cca m^(2/3)
-			double celniPrurez = Math.Pow(Hmotnost, 2.0 / 3);
-		
-		
-			// Po vynásobení pravděpodobností pohybu v to dá celkem v^3
-			double odporVody = celniPrurez * Math.Pow(GenRychlostPohybu, 2) * Nastaveni.OdporProstredi;
-			double cenaZaPohyb = Nastaveni.ZakladniCenaPohybu + odporVody;
-		
-			Energie -= cenaZaPohyb;
-		}
-	}
-	*/
 	
-	//PŘEDĚLAT POHYB POMOCÍ GenNahodnostPohybu (gen ještě není přidaný)
+	/// <summary>
+	/// S tímto kódem mi částečně pomohla umělá inteligence. Měl jsem tam syntaktické chyby a kód v metodě jsem špatně strukturoval. Teoretický návrh logiky metody je ale kompletně můj.
+	/// Všechen kód vygenerovaný umělou inteligencí byl zkontrolován.
+	/// </summary>
 	public void ZkusSePohnout(SimulationWorld world) // Vypočítá pravděpodobnost uskutečnění pohybu v závislosti na GenRychlostPohybu a zavolá PohniSe()
 	{
-		// když se organismus s vůbec nehýbe, nemá smysl hledat políčka (šetří výkon)
+		// když se organismus s vůbec nehýbe, nemá smysl hledat políčka
 		if (this.GenRychlostPohybu <= 0) return;
 
 		// GenRychlostPohybu funguje jako pravděpodobnost na pohyb. třeba 0.5 = 50% šance
 		if (rng.NextDouble() < this.GenRychlostPohybu) // NextDouble je metoda třídy Random, která vybírá čísla v rozmezí od 0 do 1
 		{
-			// 1. Zjistíme, kam vůbec může šlápnout
 			List<Vector2I> volnaMista = world.GetVolnaSousedniPolicka(this.X, this.Y);
 
-			// 2. Pokud je kolem alespoň jedno volné políčko, jedno náhodně vybereme
+			//  Pokud je kolem alespoň jedno volné políčko, jedno náhodně vybereme
 			if (volnaMista.Count > 0)
 			{
 				int nahodnyIndex = rng.Next(volnaMista.Count);
 				Vector2I cil = volnaMista[nahodnyIndex];
-
-				// 3. Provede pohyb
 				PohniSe(cil.X, cil.Y, world);
 			}
 		}
 	}
 	
 	
-	// pŘEBYTEČNÁ energie se přemění na hmotnost
-	public void Rost() // Rozkazovací způsob od slovesa "růst" je divný slovo (ROSŤ! Dělej a rosť!)
+	// přebytečná energie se přemění na hmotnost
+	public void Rost() // Rozkazovací způsob od slovesa "růst" je divné slovo (ROSŤ! Dělej a rosť!)
 	{
 		if (Energie > Nastaveni.HraniceEnergieProRust && Hmotnost < Nastaveni.LimitHmotnostiProDeleni)
 		{
@@ -295,12 +269,16 @@ public partial class Organismus : GodotObject
 	}
 	
 	
+	/// <summary>
+	/// S tímto kódem mi pomohla umělá inteligence. Měl jsem tam syntaktické chyby a kód v metodě jsem špatně strukturoval (podobně jako v metodě pro pohyb). Teoretický návrh logiky metody je ale kompletně můj.
+	/// Všechen kód vygenerovaný umělou inteligencí byl zkontrolován.
+	/// </summary>
 	// Pokud má buňka dostatečnou hmotnost, energii a volné místo vedle sebe, rozdělí se a vrátí potomka.
 	public Organismus ZkusSeRozdelit(SimulationWorld world)
 	{
 		//  Kontrola podmínek pro dělení
 		if (Hmotnost < Nastaveni.LimitHmotnostiProDeleni) return null;
-		if (Energie <= Nastaveni.CenaEnergieZaDeleni + 5.0) return null; // musí zbýt aspoň trochu energie pro oba
+		//if (Energie <= Nastaveni.CenaEnergieZaDeleni + 5.0) return null; // musí zbýt aspoň trochu energie pro oba (Je to ale vyřešené parametrem v nastavení pro minimální hodnotu energie potřebnou k dělení)
 
 		// hledání volnéh políčka v okolí
 		List<Vector2I> volnaMista = world.GetVolnaSousedniPolicka(this.X, this.Y);
@@ -334,7 +312,7 @@ public partial class Organismus : GodotObject
 		potomek.GenDeliciPomer = MutujGen(this.GenDeliciPomer, Nastaveni.MinDeliciPomer, Nastaveni.MaxDeliciPomer);
 		potomek.GenMaxVek = (int)Math.Round(MutujGen(this.GenMaxVek, Nastaveni.MinMaxVek, Nastaveni.MaxMaxVek));
 
-		// POTOMEK UZŘE SVĚTLO SVĚTA!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+		// POTOMEK UZŘE SVĚTLO SVĚTA!!!!!!!!!!!!
 		world.PridejOrganismus(potomek);
 
 		return potomek;
